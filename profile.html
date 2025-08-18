@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Perfil | FireGO</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    
+<div class="brand">
+  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
+  <div class="brand-text">
+    <div class="brand-title">FireGO</div>
+    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
+  </div>
+</div>
+
+    <header class="bar">
+      <span class="badge" id="user-badge">—</span>
+      <div class="actions">
+        <a class="btn" href="index.html" id="btn-logout">Sair</a>
+      </div>
+    </header>
+
+    <h1>Meu Perfil</h1>
+    <p class="help">Atualize seus dados de identificação. O <b>RG</b> é fixo e não pode ser alterado.</p>
+
+    <form id="form">
+      <div class="row cols-2">
+        <div>
+          <label for="rg">Identificador (RG)</label>
+          <input id="rg" readonly>
+        </div>
+        <div>
+          <label for="rank">Patente/Graduação</label>
+          <select id="rank" required disabled>
+            <option value="" disabled>Selecione…</option>
+            <option>Cel</option><option>TC</option><option>Maj</option><option>Cap</option>
+            <option>1º Ten</option><option>2º Ten</option><option>Cad</option><option>ST</option>
+            <option>1º Sgt</option><option>2º Sgt</option><option>3º Sgt</option><option>Cb</option>
+            <option>Sd 1º Cl</option><option>Sd 2º Cl</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="fullname">Nome completo</label>
+          <input id="fullname" required readonly>
+        </div>
+        <div>
+          <label for="warname">Nome de guerra</label>
+          <input id="warname" class="uppercase" required placeholder="Ex.: SILVA" readonly>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="lot">Local de lotação</label>
+          <input id="lot" class="uppercase" required placeholder="Ex.: 1º BBM" readonly>
+        </div>
+        <div>
+          <label for="phone">Nº celular (com DDD)</label>
+          <input id="phone" inputmode="numeric" title="Formato: (DD) 9XXXX-XXXX" maxlength="15" autocomplete="tel-national" placeholder="(DD) 9XXXX-XXXX" required>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn back pill" id="btn-back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar</a>
+        <button class="btn primary" type="submit">Salvar</button>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+  import { getDatabase, ref, get, child, update } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { firebaseConfig } from "./config.js";
+
+  const session = JSON.parse(localStorage.getItem('session')||'null');
+  if (!session) location.href='index.html';
+  const roleLabel = (session.role === 'despachante') ? 'Despachante' : 'Guarnição';
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  try { await signInAnonymously(auth); }
+  catch (e) { console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
+  const db  = getDatabase(app);
+
+  const badge = document.getElementById('user-badge');
+  const rg = document.getElementById('rg');
+  const rank = document.getElementById('rank');
+  const fullname = document.getElementById('fullname');
+  const warname = document.getElementById('warname');
+  const lot = document.getElementById('lot');
+  const phone = document.getElementById('phone');
+  const statusEl = document.getElementById('status');
+
+  document.getElementById('btn-logout').onclick = () => { localStorage.removeItem('session'); };
+  document.getElementById('btn-back').onclick = (e) => {
+    e.preventDefault();
+    if (session.role === 'despachante') location.href='dispatcher.html';
+    else location.href='team-panel.html';
+  };
+
+  function onlyDigits(s){ return (s||'').replace(/\D+/g,'') }
+  function status(msg, type){ statusEl.textContent = msg; statusEl.className = 'status ' + (type||''); }
+  function phoneMaskDigits(s){ return (s||'').replace(/\D+/g,'').slice(0,11); }
+  function formatPhone(d){ d = phoneMaskDigits(d); if(!d) return ''; let out=''; if(d.length<=2) out='('+d; else out='('+d.slice(0,2)+') '+d.slice(2); if(d.length>7) out='('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); return out; }
+  phone.addEventListener('input', ()=>{ phone.value = formatPhone(phone.value); });
+
+  // Load current profile
+  (async ()=>{
+    try{
+      const snap = await get(child(ref(db,'users'), session.id));
+      if (!snap.exists()){ status('Usuário não encontrado.', 'err'); return; }
+      const u = snap.val() || {};
+      rg.value = u.id || session.id;
+      rank.value = u.patente || '';
+      fullname.value = u.nomeCompleto || '';
+      warname.value = (u.nomeGuerra || '').toUpperCase();
+      lot.value = (u.lotacao || '').toUpperCase();
+      phone.value = formatPhone(u.celular || '');
+      const label = (((u.patente||'') + ' ' + (u.nomeGuerra||'')).trim() + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao.toUpperCase()+')') : '')) || ('ID '+session.id);
+      badge.textContent = label + ' • ' + roleLabel;
+    }catch(e){
+      console.error(e);
+      status('Falha ao carregar perfil.', 'err');
+    }
+  })();
+
+  // Save
+  document.getElementById('form').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const allowedRanks = ["Cel","TC","Maj","Cap","1º Ten","2º Ten","Cad","ST","1º Sgt","2º Sgt","3º Sgt","Cb","Sd 1º Cl","Sd 2º Cl"];
+    const data = {
+      patente: rank.value,
+      nomeCompleto: (fullname.value||'').trim(),
+      nomeGuerra: (warname.value||'').trim().toUpperCase(),
+      lotacao: (lot.value||'').trim().toUpperCase(),
+      celular: onlyDigits(phone.value)
+    };
+    if (!allowedRanks.includes(data.patente)){ status('Selecione a patente/graduação.', 'err'); return; }
+    if (data.nomeCompleto.length < 3){ status('Informe o nome completo.', 'err'); return; }
+    if (data.nomeGuerra.length < 2){ status('Informe o nome de guerra.', 'err'); return; }
+    if (data.lotacao.length < 2){ status('Informe o local de lotação.', 'err'); return; }
+    if (!/^\d{11}$/.test(data.celular)){ status('Celular deve ter 11 dígitos (com DDD).', 'err'); return; }
+
+    try{
+      await update(ref(db, 'users/'+session.id), data);
+      status('Perfil atualizado!', 'ok');
+      const __lbl = ((data.patente||'') + ' ' + (data.nomeGuerra||'')).trim() + ((data.lotacao && data.lotacao.trim()) ? (' ('+data.lotacao.toUpperCase()+')') : ''); badge.textContent = __lbl + ' • ' + roleLabel;
+    }catch(e){
+      console.error(e);
+      status('Falha ao salvar perfil.', 'err');
+    }
+  });
+</script>
+
+<!-- Tooltip padrão para campos bloqueados -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var locked = document.querySelectorAll('input[readonly], select:disabled');
+  locked.forEach(function(el){
+    if (!el.getAttribute('title')) {
+      el.setAttribute('title', 'Edição bloqueada. Alterações somente pela administração.');
+    }
+  });
+});
+</script>
+
+</body>
+</html>

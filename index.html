@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>🚨 FireGO 🚨</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    
+<div class="brand">
+  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
+  <div class="brand-text">
+    <div class="brand-title">FireGO</div>
+    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
+  </div>
+</div>
+
+
+    <div class="row cols-2">
+      <div>
+        <label for="login-id">Identificador (RG)</label>
+        <input id="login-id" inputmode="numeric" pattern="\d*" maxlength="6" autocomplete="username" placeholder="Ex.: 123456">
+      </div>
+      <div>
+        <label for="login-pass">Senha</label>
+        <input id="login-pass" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Somente números">
+      </div>
+    </div>
+
+    <label for="login-role">Função (sessão atual)</label>
+    <select id="login-role">
+      <option value="despachante">Despachante</option>
+      <option value="equipe">Integrante de Guarnição</option>
+    </select>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-login">Entrar</button>
+      <button class="btn ghost" id="btn-show-register">Cadastrar novo usuário</button>
+    </div>
+    <div id="login-status" class="status" aria-live="polite"></div>
+
+
+    <div id="register" style="display:none">
+      <h1>Novo cadastro</h1>
+      <p class="help">Preencha todos os campos abaixo.</p>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-id">Identificador (RG)</label>
+          <input id="reg-id" inputmode="numeric" pattern="\d*" maxlength="6" autocomplete="username" placeholder="Ex.: 123456" required>
+        </div>
+        <div>
+          <label for="reg-pass">Senha (até 6 dígitos)</label>
+          <input id="reg-pass" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Somente números" required>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-fullname">Nome completo</label>
+          <input id="reg-fullname" placeholder="Ex.: João da Silva" autocomplete="name" required>
+        </div>
+        <div>
+          <label for="reg-rank">Patente/Graduação</label>
+          <select id="reg-rank" required>
+            <option value="" disabled selected>Selecione…</option>
+            <option>Cel</option><option>TC</option><option>Maj</option><option>Cap</option><option>1º Ten</option><option>2º Ten</option><option>Cad</option><option>ST</option><option>1º Sgt</option><option>2º Sgt</option><option>3º Sgt</option><option>Cb</option><option>Sd 1º Cl</option><option>Sd 2º Cl</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-warname">Nome de guerra</label>
+          <input id="reg-warname" class="uppercase" placeholder="Ex.: SILVA" required>
+        </div>
+        <div>
+          <label for="reg-lot">Local de lotação</label>
+          <input id="reg-lot" class="uppercase" placeholder="Ex.: 1º BBM" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="reg-phone">Nº celular (com DDD)</label>
+          <input id="reg-phone" inputmode="numeric" pattern="\d*" maxlength="15" autocomplete="tel-national" placeholder="(DD) 9XXXX-XXXX" required>
+          <div class="status" style="margin-top:6px">Use apenas números (11 dígitos com DDD).</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn back pill" id="btn-cancel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Cancelar</button>
+        <button class="btn primary" id="btn-register">Cadastrar</button>
+      </div>
+      <div id="reg-status" class="status" aria-live="polite"></div>
+    </div>
+
+
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+  import { getDatabase, ref, child, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { firebaseConfig } from "./config.js";
+
+  if (!Object.keys(firebaseConfig).length) alert("⚠️ Preencha o firebaseConfig em config.js");
+
+  const app = initializeApp(firebaseConfig);
+  // 🔐 Auth anônima
+  const auth = getAuth(app);
+  try { await signInAnonymously(auth); }
+  catch (e) { console.error('Falha no auth anônimo:', e); alert("Erro de autenticação. Verifique se 'Anonymous' está habilitado no Firebase."); }
+
+  const db  = getDatabase(app);
+
+  function onlyDigits(s){ return (s||'').replace(/\D+/g,'') }
+  function validId(s){ return /^\d{1,6}$/.test(s) } // RG até 6 dígitos
+  function validPass(s){ return /^\d{1,6}$/.test(s) }
+  async function sha256(str){
+    const enc = new TextEncoder().encode(str);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function setSession(u){ localStorage.setItem('session', JSON.stringify(u)); }
+  function clearSession(){ localStorage.removeItem('session'); }
+  function status(el,msg,type){ el.textContent=msg; el.className='status ' + (type||'') }
+  function explainError(e){ try{ return (e.code||e.name||'erro')+': '+(e.message||String(e)); }catch{ return String(e); } }
+  function phoneMaskDigits(s){ return (s||'').replace(/\D+/g,'').slice(0,11); }
+  function formatPhone(d){ d = phoneMaskDigits(d); if(!d) return ''; let out=''; if(d.length<=2) out='('+d; else out='('+d.slice(0,2)+') '+d.slice(2); if(d.length>7) out='('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); return out; }
+
+  const $ = sel => document.querySelector(sel);
+  const loginId = $("#login-id"), loginPass=$("#login-pass"), loginRole=$("#login-role");
+  const regId=$("#reg-id"), regPass=$("#reg-pass");
+  const regFull=$("#reg-fullname"), regRank=$("#reg-rank"), regWar=$("#reg-warname"), regLot=$("#reg-lot"), regPhone=$("#reg-phone");
+  const loginStatus=$("#login-status"), regStatus=$("#reg-status");
+  const regBox=$("#register");
+  regPhone.addEventListener('input', ()=>{ regPhone.value = formatPhone(regPhone.value); });
+
+  $("#btn-show-register").onclick = () => { regBox.style.display='block'; status(regStatus,'',''); };
+  $("#btn-cancel").onclick = () => { regBox.style.display='none'; };
+
+  $("#btn-register").onclick = async () => {
+    const id = onlyDigits(regId.value);
+    const pass = onlyDigits(regPass.value);
+    const fullName = (regFull.value||'').trim();
+    const rank = regRank.value;
+    const war = (regWar.value||'').trim().toUpperCase();
+    const lot = (regLot.value||'').trim();
+    const phone = onlyDigits(regPhone.value);
+    const allowedRanks = ["Cel","TC","Maj","Cap","1º Ten","2º Ten","Cad","ST","1º Sgt","2º Sgt","3º Sgt","Cb","Sd 1º Cl","Sd 2º Cl"];
+
+    if (!validId(id) || !validPass(pass)) { status(regStatus,'RG e senha devem ter até 6 dígitos numéricos.','err'); return; }
+    if (fullName.length < 3) { status(regStatus,'Informe o nome completo.','err'); return; }
+    if (!allowedRanks.includes(rank)) { status(regStatus,'Selecione a patente/graduação.','err'); return; }
+    if (war.length < 2) { status(regStatus,'Informe o nome de guerra.','err'); return; }
+    if (lot.length < 2) { status(regStatus,'Informe o local de lotação.','err'); return; }
+    if (!/^\d{11}$/.test(phone)) { status(regStatus,'Celular deve ter 11 dígitos (com DDD).','err'); return; }
+
+    try {
+      const snap = await get(child(ref(db, 'users'), id));
+      if (snap.exists()) { status(regStatus,'Identificador (RG) já cadastrado.','err'); return; }
+      const passwordHash = await sha256(pass);
+      await set(ref(db, `users/${id}`), {
+        id,
+        passwordHash,
+        nomeCompleto: fullName,
+        patente: rank,
+        nomeGuerra: war,
+        lotacao: lot.toUpperCase(),
+        celular: phone,
+        viaturas: [],
+        createdAt: serverTimestamp()
+      });
+      status(regStatus,'Usuário cadastrado! Você já pode fazer login.','ok');
+      regId.value = ''; regPass.value = ''; regFull.value=''; regRank.value=''; regWar.value=''; regLot.value=''; regPhone.value='';
+    } catch (e) {
+      console.error('Cadastro ERRO:', e); status(regStatus,'Falha ao cadastrar: ' + explainError(e),'err');
+    }
+  };
+
+  $("#btn-login").onclick = async () => {
+    const id = onlyDigits(loginId.value);
+    const pass = onlyDigits(loginPass.value);
+    const role = loginRole.value;
+    status(loginStatus,'','');
+
+    if (!validId(id) || !validPass(pass)) { status(loginStatus,'Informe RG e senha (até 6 dígitos).','err'); return; }
+    try {
+      const snap = await get(child(ref(db, 'users'), id));
+      if (!snap.exists()) { status(loginStatus,'Usuário não encontrado.','err'); return; }
+      const u = snap.val();
+      const hash = await sha256(pass);
+      if (hash !== u.passwordHash) { status(loginStatus,'Senha inválida.','err'); return; }
+
+      setSession({ id: u.id, role });
+      if (role === 'despachante') location.href = 'dispatcher.html';
+      else location.href = 'team-setup.html';
+    } catch (e) {
+      console.error('Login ERRO:', e); status(loginStatus,'Falha no login: ' + explainError(e),'err');
+    }
+  };
+
+
+  clearSession();
+</script>
+</body>
+</html>

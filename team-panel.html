@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Painel | FireGO</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    
+<div class="brand">
+  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
+  <div class="brand-text">
+    <div class="brand-title">FireGO</div>
+    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
+  </div>
+</div>
+
+    <header class="bar">
+      <span class="badge" id="user-badge">—</span>
+      <div class="actions">
+        <a class="btn" href="team-setup.html">Alterar viaturas</a>
+        <a class="btn" href="profile.html">Perfil</a>
+        <a class="btn" href="index.html" id="btn-logout">Sair</a>
+      </div>
+    </header>
+
+    <h1>Painel de Acionamentos</h1>
+
+    <div class="item">
+      <div><span class="k">Minhas viaturas:</span> <span class="v" id="mine">—</span></div>
+    </div>
+
+  <h1 style="margin-top:16px">Histórico de Acionamentos</h1>
+    <div id="list" class="list"></div>
+
+    <div id="empty" class="status">Nenhum acionamento ainda.</div>
+  </div>
+  <footer class="note">Dica: mantenha o volume ligado para ouvir o alerta sonoro.</footer>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+  import { getDatabase, ref, onChildAdded, query, limitToLast, get, child } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { firebaseConfig } from "./config.js";
+
+  const session = JSON.parse(localStorage.getItem('session')||'null');
+  if (!session || session.role !== 'equipe') location.href='index.html';
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  try { await signInAnonymously(auth); }
+  catch (e) { console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
+  const db  = getDatabase(app);
+
+  try {
+    const snap = await get(child(ref(db,'users'), session.id));
+    if (snap.exists()) {
+      const u = snap.val() || {}, label = (((u.patente||'') + ' ' + (u.nomeGuerra||'')).trim() + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao.toUpperCase()+')') : ''));
+      document.getElementById('user-badge').textContent = (label || ('ID '+session.id)) + ' • Guarnição';
+      const arr = u.viaturas || [];
+      window._mySet = new Set(arr);
+      document.getElementById('mine').textContent = arr.join(', ') || '—';
+    } else {
+      document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`;
+      window._mySet = new Set();
+      alert('Você não selecionou viaturas. Selecione agora.'); location.href='team-setup.html';
+    }
+  } catch {
+    document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`;
+  }
+  document.getElementById('btn-logout').onclick = () => { localStorage.removeItem('session'); };
+
+  const listEl = document.getElementById('list'), emptyEl = document.getElementById('empty');
+  function fmt(ts){ try{ return new Date(ts).toLocaleString('pt-BR'); }catch{ return '—'; } }
+  function beep(){
+    try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='sine'; o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + 0.01);
+      o.start(); setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06); o.stop(ctx.currentTime + 0.07); }, 160);
+    }catch{}
+  }
+  function addCard(d){
+    const div = document.createElement('div'); div.className='item';
+    const tipo = d.tipoOcorrencia || d["occ-type"] || '';
+    div.innerHTML = `
+      <div><b>Data/Hora:</b> <span style="color:#888">${fmt(d.createdAt)}</span></div>
+      <div><b>${d.viatura||'—'}</b> - ${tipo || '—'}</div> 
+      <div><b>Observações:</b> ${d.observacoes||'—'}</div>
+      <div><b>Endereço:</b> ${d.endereco||'—'}</div>
+      <div><b>Referência:</b> ${d.referencia||'—'}</div>
+    `;
+    listEl.prepend(div);
+    emptyEl.style.display = 'none';
+  }
+
+  const q = query(ref(db,'dispatches'), limitToLast(20));
+  let firstLoad = true;
+  onChildAdded(q, (snap)=>{
+    const d = snap.val()||{};
+    const isMine = (window._mySet||new Set()).has(d.viatura);
+    if (!isMine) return;
+    addCard(d);
+    if (firstLoad) return;
+    beep();
+    alert(`🚨 ACIONAMENTO (${d.viatura})\nEndereço: ${d.endereco}\nRef.: ${d.referencia||'-'}\nObs.: ${d.observacoes||'-'}`);
+  });
+  setTimeout(()=>{ firstLoad=false; }, 500);
+  function renderTipoOcorrencia(d){
+    const t = (d && d.tipoOcorrencia) ? d.tipoOcorrencia : '';
+    return t ? `<div class="meta"><strong>Tipo de ocorrência:</strong> ${t}</div>` : '';
+  }
+
+</script>
+</body>
+</html>

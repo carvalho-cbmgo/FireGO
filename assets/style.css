@@ -1,0 +1,119 @@
+:root{
+  --bg:#0b0f14; --bg2:#131922; --card:#0f1520; --ink:#eef3fb; --muted:#9fb2c9;
+  --accent:#d32f2f; --accent-2:#ffb300; --ok:#1ecb86; --warn:#ffcc66; --err:#ff5a5a; --line:#213049;
+}
+*{box-sizing:border-box} html,body{height:100%}
+body{ margin:0; background:linear-gradient(180deg,var(--bg),var(--bg2)); color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+.wrap{max-width:900px;margin:40px auto;padding:0 16px}
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px;
+  box-shadow:0 20px 40px rgba(0,0,0,.35) }
+h1{margin:0 0 12px; font-size:22px}
+p.help{color:var(--muted); margin:0 0 18px}
+label{display:block; font-weight:600; margin:14px 0 6px}
+input,select,textarea{ width:100%; background:#0a1324; border:1px solid #243252; color:var(--ink);
+  padding:14px 16px; border-radius:14px; outline:none; font-size:16px; min-height:48px; }
+textarea{min-height:90px; resize:vertical}
+.row{display:grid; gap:16px} .row.cols-2{grid-template-columns:1fr 1fr}
+.actions{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
+button{ border:0; border-radius:12px; padding:14px 16px; font-weight:700; cursor:pointer; min-height:48px; font-size:16px; }
+.btn{background:#18233a; color:var(--ink); border:1px solid #2a3959}
+.btn.primary{background:var(--accent); color:#fff; border-color:#b71c1c}
+.btn.ghost{background:transparent; color:var(--muted); border:1px dashed #2a3a5a}
+.status{margin-top:12px; font-size:14px; color:var(--muted)} .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+header.bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px}
+.badge{ display:inline-block; padding:6px 10px; border-radius:999px; background:#0c1a30; border:1px solid #22324d; color:#9fb2c9; font-size:12px }
+.list{display:grid; gap:10px; margin-top:10px}
+.item{ background:#0b162a; border:1px solid #203150; border-radius:12px; padding:12px }
+.k{color:#9bb0d1} .v{font-weight:600}
+footer.note{margin-top:18px; color:var(--muted); font-size:12px; text-align:center}
+hr.sep{border:0;border-top:1px solid #22324d;margin:14px 0}
+.checkbox-row{display:flex; flex-wrap:wrap; gap:10px}
+.checkbox{ display:flex; align-items:center; gap:8px; background:#0a1324; border:1px solid #22324d; padding:10px 12px; border-radius:10px }
+.checkbox input{ width:20px; height:20px }
+::placeholder { color: var(--muted); opacity: .9; }
+input:focus, select:focus, textarea:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.link{color:var(--accent-2); text-decoration:none}
+.center{display:flex; align-items:center; justify-content:center}
+
+/* Brand */
+.brand{ display:flex; align-items:center; gap:14px; justify-content:flex-start; margin:0 0 12px 0; }
+.unit-logo{ width: clamp(44px, 12vw, 72px); height:auto; display:block; border-radius:8px }
+.brand-text{ display:flex; flex-direction:column; align-items:flex-start; }
+.brand-title{
+  font-family:'Oswald','Montserrat','Arial Black','Segoe UI',Roboto,Arial,sans-serif;
+  font-weight:900; text-transform:uppercase; letter-spacing:1.2px;
+  font-size: clamp(22px, 7vw, 34px); line-height:1;
+  background:linear-gradient(180deg,#ffe082 0%, #ffb300 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 1px 0 rgba(0,0,0,.45);
+}
+.brand-sub{ margin-top:6px; font:600 clamp(9px, 2.6vw, 11px)/1 'Montserrat','Segoe UI',Roboto,Arial,sans-serif; letter-spacing:1.5px; color:#cfd8dc; opacity:.9 }
+
+/* Helpers */
+.uppercase { text-transform: uppercase; }
+.badge-rank { font-weight:700; color:#ffb300; }
+
+/* Pretty back (v21+) and SVG icon (v22) */
+.btn.pill{ padding:14px 18px; min-height:48px; font-size:16px; } /* same size as primary */
+.btn.back{
+  background: linear-gradient(180deg, #1a2742 0%, #162036 100%);
+  border:1px solid #2a3959;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 14px rgba(0,0,0,.28);
+  transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+  border-radius:999px; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+}
+.btn.back .icon{ width:18px; height:18px; margin-right:10px; display:inline-block; vertical-align:middle; opacity:.9 }
+.btn.back:hover{ transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 18px rgba(0,0,0,.32) }
+.btn.back:active{ transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 4px 10px rgba(0,0,0,.25) }
+.btn.back:focus{ outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* Responsive */
+@media (max-width: 768px){
+  .row.cols-2 { grid-template-columns: 1fr; }
+  .actions { flex-direction: column; }
+  .actions .btn { width: 100%; }
+  .wrap { margin: 24px auto; }
+}
+
+
+/* ===== Visual para campos bloqueados (profile) ===== */
+input[readonly] {
+  background-color: #f3f4f6;   /* cinza claro */
+  color: #6b7280;              /* cinza médio para texto */
+  cursor: not-allowed;
+}
+input[readonly]::placeholder {
+  color: #9ca3af;              /* cinza placeholder */
+}
+select:disabled {
+  background-color: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+  opacity: 1;                  /* garante contraste */
+  border-color: #d1d5db;       /* cinza borda */
+}
+/* Evita efeitos de foco chamativos em campos bloqueados */
+input[readonly]:focus,
+select:disabled:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* =================================================== */
+
+
+/* ===== Ícone de cadeado para campos bloqueados ===== */
+input[readonly],
+select:disabled {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%236b7280'><path d='M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9zm3 4a2 2 0 110 4 2 2 0 010-4z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-right: 2rem; /* espaço para o ícone */
+}
+/* =================================================== */
+
+
+
+/* linha informativa dos cards */
+.meta { font-size:.95rem; color:#374151; margin:.25rem 0; }
