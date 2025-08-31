@@ -1,50 +1,68 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Painel | FireGO</title>
-  <link rel="stylesheet" href="assets/style.css">
-</head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Painel | FireGO</title>
+<link href="assets/style.css" rel="stylesheet"/>
+<link href="assets/cbmgo_logo.png" rel="icon" type="image/png"/></head>
 <body>
 <div class="wrap">
-  <div class="card">
-    
+<div class="card"><div id="alert-permission" style="display:none"></div>
 <div class="brand">
-  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
-  <div class="brand-text">
-    <div class="brand-title">FireGO</div>
-    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
-  </div>
+<img alt="Insígnia do Batalhão" class="unit-logo" src="assets/cbmgo_logo.png"/>
+<div class="brand-text">
+<div class="brand-title">FireGO</div>
+<div class="brand-sub">Acionamento de viaturas CBMGO</div>
 </div>
-
-    <header class="bar">
-      <span class="badge" id="user-badge">—</span>
-      <div class="actions">
-        <a class="btn" href="team-setup.html">Alterar viaturas</a>
-        <a class="btn" href="profile.html">Perfil</a>
-        <a class="btn" href="index.html" id="btn-logout">Sair</a>
-      </div>
-    </header>
-
-    <h1>Painel de Acionamentos</h1>
-
-    <div class="item">
-      <div><span class="k">Minhas viaturas:</span> <span class="v" id="mine">—</span></div>
-    </div>
-
-  <h1 style="margin-top:16px">Histórico de Acionamentos</h1>
-    <div id="list" class="list"></div>
-
-    <div id="empty" class="status">Nenhum acionamento ainda.</div>
-  </div>
-  <footer class="note">Dica: mantenha o volume ligado para ouvir o alerta sonoro.</footer>
 </div>
-
+<header class="bar">
+<span class="badge" id="user-badge">—</span>
+<div class="actions">
+<a class="btn" href="team-setup.html">Alterar viaturas</a>
+<a class="btn" href="profile.html">Perfil</a>
+<a class="btn" href="index.html" id="btn-logout">Sair</a>
+</div>
+</header>
+<h1>Painel de Acionamentos</h1>
+<div class="item">
+<div><span class="k">Minhas viaturas:</span> <span class="v" id="mine">—</span></div>
+</div>
+<h1 style="margin-top:16px">Histórico de Acionamentos</h1>
+<div class="list" id="list"></div>
+<div class="status" id="empty">Nenhum acionamento ainda.</div>
+</div>
+<footer class="note">Dica: mantenha o volume ligado para ouvir o alerta sonoro.</footer>
+</div>
 <script type="module">
+  // === User activation for audio/vibration (Chrome autoplay policies) ===
+  let __userActivated = false;
+  function showPermBar(){
+    const el = document.getElementById('alert-permission');
+    if (!el) return;
+    el.style.display = 'block';
+    el.innerHTML = '<div class="perm-bar">⚠️ Para tocar sirene e vibrar, clique em <button class="btn small primary" id="btn-activate">Ativar alertas</button>.</div>';
+    const btn = document.getElementById('btn-activate');
+    if (btn) btn.onclick = primeAlerts;
+  }
+  function hidePermBar(){
+    const el = document.getElementById('alert-permission');
+    if (el) el.style.display = 'none';
+  }
+  function primeAlerts(){
+    __userActivated = true;
+    try{ if (__alarm && __alarm.ctx && __alarm.ctx.state === 'suspended') { __alarm.ctx.resume(); } }catch{}
+    try{ if (navigator.vibrate) navigator.vibrate(1); }catch{}
+    hidePermBar();
+  }
+  // First user gesture anywhere primes alerts
+  document.addEventListener('click', function once(){ primeAlerts(); document.removeEventListener('click', once); }, {once:true});
+
+
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
-  import { getDatabase, ref, onChildAdded, query, limitToLast, get, child } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { getDatabase, ref, onChildAdded, onValue, query, limitToLast, get, child, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
   import { firebaseConfig } from "./config.js";
 
   const session = JSON.parse(localStorage.getItem('session')||'null');
@@ -58,18 +76,22 @@
 
   try {
     const snap = await get(child(ref(db,'users'), session.id));
+    let label = `ID ${session.id}`;
+    let arr = [];
     if (snap.exists()) {
-      const u = snap.val() || {}, label = (((u.patente||'') + ' ' + (u.nomeGuerra||'')).trim() + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao.toUpperCase()+')') : ''));
-      document.getElementById('user-badge').textContent = (label || ('ID '+session.id)) + ' • Guarnição';
-      const arr = u.viaturas || [];
-      window._mySet = new Set(arr);
-      document.getElementById('mine').textContent = arr.join(', ') || '—';
-    } else {
-      document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`;
-      window._mySet = new Set();
-      alert('Você não selecionou viaturas. Selecione agora.'); location.href='team-setup.html';
+      const u = snap.val() || {};
+      const pat = (u.patente || u.rank || '').trim();
+      const war = (u.nomeGuerra || u.warname || '').trim();
+      const lot = (u.lotacao || '').trim();
+      label = (pat ? pat + ' ' : '') + (war || session.id) + (lot ? ' (' + lot.toUpperCase() + ')' : '');
+      arr = u.viaturas || [];
     }
-  } catch {
+    document.getElementById('user-badge').textContent = label + ' • Guarnição';
+    window._mySet = new Set(arr);
+    document.getElementById('mine').textContent = arr.length ? arr.join(', ') : '—';
+    if (!arr.length) { alert('Você não selecionou viaturas. Selecione agora.'); location.href='team-setup.html'; }
+  } catch (e) {
+    console.error(e);
     document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`;
   }
   document.getElementById('btn-logout').onclick = () => { localStorage.removeItem('session'); };
@@ -83,37 +105,216 @@
       o.start(); setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06); o.stop(ctx.currentTime + 0.07); }, 160);
     }catch{}
   }
-  function addCard(d){
+  function addCard(d, id){
     const div = document.createElement('div'); div.className='item';
     const tipo = d.tipoOcorrencia || d["occ-type"] || '';
+     // may be empty here; we'll set dataset later
     div.innerHTML = `
       <div><b>Data/Hora:</b> <span style="color:#888">${fmt(d.createdAt)}</span></div>
       <div><b>${d.viatura||'—'}</b> - ${tipo || '—'}</div> 
       <div><b>Observações:</b> ${d.observacoes||'—'}</div>
       <div><b>Endereço:</b> ${d.endereco||'—'}</div>
       <div><b>Referência:</b> ${d.referencia||'—'}</div>
+      <div class="receipts-wrap">
+        <div class="k" style="margin-top:6px;margin-bottom:4px">Confirmações</div>
+        <div id="rc-${id}" class="receipts-line">Carregando…</div>
+      </div>
     `;
+    div.dataset.dispatchId = id;
     listEl.prepend(div);
-    emptyEl.style.display = 'none';
+  emptyEl.style.display = 'none';
   }
 
   const q = query(ref(db,'dispatches'), limitToLast(20));
   let firstLoad = true;
   onChildAdded(q, (snap)=>{
-    const d = snap.val()||{};
-    const isMine = (window._mySet||new Set()).has(d.viatura);
-    if (!isMine) return;
-    addCard(d);
-    if (firstLoad) return;
-    beep();
-    alert(`🚨 ACIONAMENTO (${d.viatura})\nEndereço: ${d.endereco}\nRef.: ${d.referencia||'-'}\nObs.: ${d.observacoes||'-'}`);
-  });
-  setTimeout(()=>{ firstLoad=false; }, 500);
-  function renderTipoOcorrencia(d){
-    const t = (d && d.tipoOcorrencia) ? d.tipoOcorrencia : '';
-    return t ? `<div class="meta"><strong>Tipo de ocorrência:</strong> ${t}</div>` : '';
+  const d = snap.val()||{};
+  const id = snap.key;
+  const isMine = (window._mySet||new Set()).has(d.viatura);
+  if (!isMine) return;
+  d.id = id;
+  addCard(d, id);
+  // set viatura on rc element and attach listeners
+  const rc = document.getElementById('rc-' + id);
+  if (rc){ rc.dataset.viatura = d.viatura || ''; mountReceiptsUI(id); }
+  if (firstLoad) return;
+  // Start modal alarm with the requested order
+  showAlarm(d, id);
+});
+  setTimeout(()=>{ firstLoad=false; }, 600);
+
+    
+    // ===== Alarm state (global within this module) =====
+    let __alarm = { ctx:null, osc:null, gain:null, timer:null, vibInt:null, active:false, lastId:null };
+function startSiren(){
+      if (!__userActivated) { showPermBar(); }
+      try{
+        if (__alarm.active) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 600;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        gain.gain.value = 0.2;
+        osc.start();
+
+        // Sweep frequency up/down for siren effect
+        let up = true;
+        __alarm.timer = setInterval(()=>{
+          try{
+            const now = ctx.currentTime;
+            const f = up ? 1200 : 600;
+            osc.frequency.exponentialRampToValueAtTime(f, now + 0.8);
+            up = !up;
+          }catch{}
+        }, 800);
+
+        // Vibration loop (if supported)
+        if (__userActivated && navigator.vibrate){
+          __alarm.vibInt = setInterval(()=>{
+            navigator.vibrate([400, 200, 400, 400, 400]); // pattern
+          }, 1400);
+          navigator.vibrate([400, 200, 400, 400, 400]);
+        }
+
+        __alarm.ctx = ctx; __alarm.osc = osc; __alarm.gain = gain; __alarm.active = true;
+      }catch(e){ console.warn('siren failed', e); }
+    }
+
+    function stopSiren(){
+      try{
+        if (__alarm.osc){ __alarm.osc.stop(0); }
+        if (__alarm.timer) clearInterval(__alarm.timer);
+        if (__alarm.vibInt) clearInterval(__alarm.vibInt);
+        if (navigator.vibrate) navigator.vibrate(0);
+        if (__alarm.ctx && __alarm.ctx.close) __alarm.ctx.close();
+      }catch(e){}
+      __alarm = { ctx:null, osc:null, gain:null, timer:null, vibInt:null, active:false, lastId:null };
+    }
+
+    function showAlarm(d, id){
+      __alarm.lastId = id;
+      const ov = document.getElementById('alarm-overlay');
+      ov.innerHTML = `
+        <div class="alarm-card" role="dialog" aria-modal="true" aria-labelledby="alarm-title">
+          <header id="alarm-title">🚨 Acionamento</header>
+          <div class="content">
+            <div class="row"><b>${d.viatura||'—'}</b> - ${d.tipoOcorrencia || d["occ-type"] || '—'}</div>
+            <div class="row"><span class="k"><b>Observações:</b></span> ${d.observacoes || '—'}</div>
+            <div class="row"><span class="k"><b>Endereço:</b></span> ${d.endereco || '—'}</div>
+            <div class="row"><span class="k"><b>Referência:</b></span> ${d.referencia || '—'}</div>
+          </div>
+          <footer>
+            <button class="btn ghost" id="btn-silence">Silenciar</button>
+            <button class="btn primary" id="btn-ack">Confirmar recebimento</button>
+          </footer>
+        </div>`;
+      ov.style.display = 'flex';
+      startSiren();
+
+      document.getElementById('btn-silence').onclick = ()=>{ stopSiren(); };
+      document.getElementById('btn-ack').onclick = async ()=>{
+        try{
+          stopSiren();
+          ov.style.display = 'none';
+          // write ack to Firebase
+          if (id && session && session.id){
+            console.log('[ack] writing', id, session.id);
+            await set(ref(db, `dispatches/${id}/receipts/${session.id}`), serverTimestamp());
+            markConfirmedUI(id, session.id);
+          }
+        }catch(e){ console.error('[ack] failed', e); }
+      };
+    }
+    
+
+
+  
+  function markConfirmedUI(id, userId){
+    const rc = document.getElementById('rc-'+id);
+    if (!rc) return;
+    // If there's already rendered content, try to append the user's pill if not present
+    const exists = rc.querySelector('.pill.ok') && rc.innerHTML.includes('>'+userId+'<');
+    if (exists) return;
+    // Minimal fallback: show at least the userId as confirmed (labels will update via onValue)
+    const okBlock = rc.querySelector('.pill-line');
+    if (okBlock){
+      okBlock.innerHTML += `<span class="pill ok">${userId}</span>`;
+    } else {
+      rc.innerHTML = `<div class="muted">Confirmados:</div><div class="pill-line"><span class="pill ok">${userId}</span></div>`;
+    }
+  }
+
+  const __nameCache = {};
+  async function displayName(id){
+    if (!id) return '';
+    if (__nameCache[id]) return __nameCache[id];
+    try{
+      const s = await get(child(ref(db,'users'), id));
+      if (s.exists()){
+        const u = s.val()||{};
+        const nm = (u.nomeGuerra||u.warname||'').trim() || id;
+        const pk = (u.patente||u.rank||'').trim();
+        const label = pk ? (pk + ' ' + nm) : nm;
+        __nameCache[id] = label; return label;
+      }
+    }catch(e){}
+    __nameCache[id] = id; return id;
+  }
+
+  function mountReceiptsUI(id){
+    console.log('[rc] mount', id);
+    const rcElInit = document.getElementById('rc-'+id); if (rcElInit) rcElInit.innerHTML = '<div class="muted">Confirmados:</div><div class="pill-line"></div>';
+    // listen to receipts & roster in parallel and render
+    const rcEl = document.getElementById('rc-'+id);
+    if (!rcEl) return;
+    let roster = null, receipts = null;
+
+    function render(){
+      console.log('[rc] render', id, {roster,receipts});
+      if (!rcEl) return;
+      const viatura = rcEl.dataset.viatura || '';
+      const rosterIds = roster ? Object.keys(roster) : [];
+      const receiptIds = receipts ? Object.keys(receipts) : [];
+
+      const total = rosterIds.length || null;
+      const okCount = receiptIds.length;
+      const pend = total ? rosterIds.filter(x => !receiptIds.includes(x)) : [];
+
+      // Build lines with pills
+      const buildPills = async (ids, cls) => {
+        const labels = await Promise.all(ids.map(id => displayName(id)));
+        return labels.map(l => `<span class="pill ${cls}">${l}</span>`).join(' ');
+      };
+
+      (async ()=>{
+        let header = total ? `${okCount} de ${total}` : `${okCount}`;
+        let html = `<div class="muted">Confirmados: </div>`;
+        html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(receiptIds, 'ok')}</div>`;
+        if (total){
+          html += `<div class="muted" style="margin-top:4px">Pendentes: </div>`;
+          html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(pend, 'warn')}</div>`;
+          html = `<div class="counts"><b>${header}</b></div>` + html;
+        }
+        rcEl.innerHTML = html;
+      })();
+    }
+
+    // listen roster_by_viatura
+    onValue(ref(db, `roster_by_viatura/${rcEl.dataset.viatura}`), (s)=>{
+      console.log('[rc] roster update', id, s.val());
+      roster = s.exists()? s.val(): null; render();
+    });
+    // listen receipts
+    onValue(ref(db, `dispatches/${id}/receipts`), (s)=>{
+      console.log('[rc] receipts update', id, s.val());
+      receipts = s.exists()? s.val(): null; render();
+    });
   }
 
 </script>
-</body>
+<div id="alarm-overlay" style="display:none"></div></body>
 </html>

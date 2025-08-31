@@ -1,93 +1,139 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Selecionar Viaturas | FireGO</title>
-  <link rel="stylesheet" href="assets/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Selecionar Viaturas | FireGO</title>
+<link href="assets/style.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="wrap">
-  <div class="card">
-    
+<div class="card">
 <div class="brand">
-  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
-  <div class="brand-text">
-    <div class="brand-title">FireGO</div>
-    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
-  </div>
+<img alt="Insígnia do Batalhão" class="unit-logo" src="assets/cbmgo_logo.png"/>
+<div class="brand-text">
+<div class="brand-title">FireGO</div>
+<div class="brand-sub">Acionamento de viaturas CBMGO</div>
 </div>
-
-    <header class="bar">
-      <span class="badge" id="user-badge">—</span>
-      <div class="actions">
-        <a class="btn" href="index.html" id="btn-logout">Sair</a>
-      </div>
-    </header>
-
-    <h1>Minha Escala – Viaturas</h1>
-    <p class="help">Selecione as viaturas em que você está atuando agora. Você receberá alertas apenas dessas viaturas.</p>
-
-    <div class="checkbox-row">
-      <label class="checkbox"><input type="checkbox" value="ABT-1"> ABT-1</label>
-      <label class="checkbox"><input type="checkbox" value="ABT-2"> ABT-2</label>
-      <label class="checkbox"><input type="checkbox" value="UR-1"> UR-1</label>
-      <label class="checkbox"><input type="checkbox" value="UR-2"> UR-2</label>
-    </div>
-
-    <div class="actions">
-      <button class="btn primary" id="btn-save">Salvar Escala</button>
-    </div>
-    <div id="status" class="status"></div>
-  </div>
 </div>
-
+<header class="bar">
+<span class="badge" id="user-badge">—</span>
+<div class="actions">
+<a class="btn" href="index.html" id="btn-logout">Sair</a>
+</div>
+</header>
+<h1>Minha Escala – Viaturas</h1>
+<p class="help">Selecione as viaturas em que você está atuando agora. Você receberá alertas apenas dessas viaturas.</p>
+<div class="checkbox-row">
+<label class="checkbox"><input type="checkbox" value="ABT-1"/> ABT-1</label>
+<label class="checkbox"><input type="checkbox" value="ABT-2"/> ABT-2</label>
+<label class="checkbox"><input type="checkbox" value="UR-1"/> UR-1</label>
+<label class="checkbox"><input type="checkbox" value="UR-2"/> UR-2</label>
+</div>
+<div class="actions">
+<button class="btn primary" id="btn-save">Salvar Escala</button>
+</div>
+<div class="status" id="status"></div>
+</div>
+</div>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
-  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
-  import { getDatabase, ref, set, get, child, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
-  import { firebaseConfig } from "./config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+import { getDatabase, ref, set, get, child, serverTimestamp, remove } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+import { firebaseConfig } from "./config.js";
 
-  const session = JSON.parse(localStorage.getItem('session')||'null');
-  if (!session || session.role !== 'equipe') location.href='index.html';
+const session = JSON.parse(localStorage.getItem('session')||'{}');
+if (!session || session.role !== 'equipe') location.href='index.html';
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  try { await signInAnonymously(auth); }
-  catch (e) { console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
-  const db  = getDatabase(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+try{ await signInAnonymously(auth); }catch(e){ console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
+const db  = getDatabase(app);
 
-  try {
+// Badge label helper
+async function setUserBadge() {
+  try{
     const snap = await get(child(ref(db,'users'), session.id));
-    if (snap.exists()) {
-      const u = snap.val() || {}, label = (((u.patente||'') + ' ' + (u.nomeGuerra||'')).trim() + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao.toUpperCase()+')') : ''));
-      document.getElementById('user-badge').textContent = (label || ('ID '+session.id)) + ' • Guarnição';
-    } else { document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`; }
-  } catch { document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`; }
-  document.getElementById('btn-logout').onclick = () => { localStorage.removeItem('session'); };
+    let label = `ID ${session.id} • Guarnição`;
+    if (snap.exists()){
+      const u = snap.val()||{};
+      const pat = (u.patente || u.rank || '').trim();
+      const war = (u.nomeGuerra || u.warname || '').trim();
+      const lot = (u.lotacao || '').trim();
+      const name = (pat ? pat + ' ' : '') + (war || session.id) + (lot ? ' (' + lot.toUpperCase() + ')' : '');
+      label = name + ' • Guarnição';
+    }
+    document.getElementById('user-badge').textContent = label;
+  }catch(e){
+    console.error('badge load', e);
+    document.getElementById('user-badge').textContent = `ID ${session.id} • Guarnição`;
+  }
+}
 
-  const statusEl=document.getElementById('status');
-  function status(m,t){ statusEl.textContent=m; statusEl.className='status '+(t||''); }
 
-  const inputs = [...document.querySelectorAll('input[type="checkbox"]')];
-  (async ()=>{
+const statusEl = document.getElementById('status');
+function status(m,t){ statusEl.textContent=m; statusEl.className='status '+(t||''); }
+
+const inputs = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+
+await setUserBadge();
+// Pre-carregar viaturas do usuário
+(async ()=>{
+  try{
     const snap = await get(child(ref(db,'users'), session.id));
     if (snap.exists()){
-      const { viaturas=[] } = snap.val();
+      const data = snap.val()||{};
+      const viaturas = data.viaturas || [];
       inputs.forEach(i => i.checked = viaturas.includes(i.value));
     }
-  })();
+  }catch(e){ console.error('preload viaturas', e); }
+})();
 
-  document.getElementById('btn-save').onclick = async ()=>{
-    const viaturas = inputs.filter(i=>i.checked).map(i=>i.value);
-    if (!viaturas.length){ status('Selecione pelo menos uma viatura.','err'); return; }
-    try{
-      await set(ref(db, `users/${session.id}/viaturas`), viaturas);
-      await set(ref(db, `users/${session.id}/viaturasUpdatedAt`), serverTimestamp());
-      status('Escala salva! Redirecionando para o painel…','ok');
-      setTimeout(()=> location.href='team-panel.html', 500);
-    }catch(e){ console.error(e); status('Falha ao salvar.','err'); }
-  };
+// Salvar escala + roster_by_viatura
+document.getElementById('btn-save').onclick = async ()=>{
+  const viaturas = inputs.filter(i=>i.checked).map(i=>i.value);
+  if (!viaturas.length){ status('Selecione pelo menos uma viatura.','err'); return; }
+  try{
+    status('Salvando...','');
+    // Leitura anterior
+    const prevSnap = await get(child(ref(db,'users'), session.id));
+    const prev = prevSnap.exists() ? (prevSnap.val().viaturas||[]) : [];
+    // Salva no usuário
+    await set(ref(db, `users/${session.id}/viaturas`), viaturas);
+    await set(ref(db, `users/${session.id}/viaturasUpdatedAt`), serverTimestamp());
+
+    // Diffs para remoções
+    const prevSet = new Set(prev);
+    const nextSet = new Set(viaturas);
+    const toDel = prev.filter(v => !nextSet.has(v));
+
+    // Info mínima do usuário para label
+    let u = prevSnap.exists() ? prevSnap.val() : {};
+    if (!u || Object.keys(u).length===0){
+      const s2 = await get(child(ref(db,'users'), session.id));
+      u = s2.exists()? s2.val(): {};
+    }
+    const label = (u && (u.nomeGuerra||u.warname||'').trim()) || session.id;
+    const rank  = (u && (u.patente||u.rank||'').trim()) || '';
+
+    // Grava roster em TODAS as selecionadas (idempotente) e remove das desmarcadas
+    for (const v of viaturas){
+      await set(ref(db, `roster_by_viatura/${v}/${session.id}`), {
+        id: session.id, nome: label, patente: rank, updatedAt: serverTimestamp()
+      });
+    }
+    for (const v of toDel){
+      await remove(ref(db, `roster_by_viatura/${v}/${session.id}`));
+    }
+
+    status('Escala salva! Redirecionando para o painel…','ok');
+    setTimeout(()=> location.href='team-panel.html', 500);
+  }catch(e){
+    console.error('[setup] Falha ao salvar:', e);
+    status('Falha ao salvar.','err');
+  }
+};
 </script>
 </body>
 </html>

@@ -1,88 +1,78 @@
-  <!doctype html>
+ <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Despachante | FireGO</title>
-  <link rel="stylesheet" href="assets/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Despachante | FireGO</title>
+<link href="assets/style.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="wrap">
-  <div class="card">
-    
+<div class="card">
 <div class="brand">
-  <img class="unit-logo" src="assets/cbmgo_logo.png" alt="Insígnia do Batalhão">
-  <div class="brand-text">
-    <div class="brand-title">FireGO</div>
-    <div class="brand-sub">Acionamento de viaturas CBMGO</div>
-  </div>
+<img alt="Insígnia do Batalhão" class="unit-logo" src="assets/cbmgo_logo.png"/>
+<div class="brand-text">
+<div class="brand-title">FireGO</div>
+<div class="brand-sub">Acionamento de viaturas CBMGO</div>
 </div>
-
-    <header class="bar">
-      <div><span class="badge" id="user-badge">—</span></div>
-      <div class="actions">
-        <a class="btn" href="profile.html">Perfil</a>
-        <a class="btn" href="index.html" id="btn-logout">Sair</a>
-      </div>
-    </header>
-
-  <h1>Acionar Viatura</h1>
-
-    <form id="form">
-      <label for="viatura">Viatura</label>
-      <select id="viatura" required>
-        <option value="" disabled selected>Selecione…</option>
-        <option>ABT-1</option><option>ABT-2</option>
-        <option>UR-1</option><option>UR-2</option>
-      </select>
-
-      <div class="row cols-2">
-        <div>
-          <label for="endereco">Endereço</label>
-          <input id="endereco" required autocomplete="street-address" placeholder="Rua, número, bairro, cidade">
-        </div>
-        <div>
-          <label for="referencia">Referência</label>
-          <input id="referencia" autocomplete="on" placeholder="Ponto de referência (opcional)">
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="occ-type">Tipo de Ocorrência</label>
-        <select id="occ-type" required>
-          <option value="" disabled selected>Selecione…</option>
-          <option>Colisão carro x carro</option>
-          <option>Colisão carro x moto</option>
-          <option>Queda da própria altura</option>
-          <option>Queda de plano elevado</option>
-          <option>Ferimento por arma branca</option>
-          <option>Agressão física</option>
-          <option>Surto psicótico</option>
-          <option>Tentativa de suicídio</option>
-        </select>
-      </div>
-      <label for="obs">Observações</label>
-      <textarea id="obs" placeholder="Ex.: Vítima consciente, acesso por rua lateral…"></textarea>
-
-      <div class="actions">
-        <button class="btn primary" type="submit">Acionar</button>
-        <button class="btn ghost" type="reset">Limpar</button>
-      </div>
-      <div id="status" class="status"></div>
-      <!-- Painel de histórico de acionamento movido para fora do form -->
-    </form>
-  </div>
-  <div id="historico-panel" class="card" style="margin-top:1.5em">
-    <h2>Histórico de Acionamentos</h2>
-    <ul id="historico-list" style="list-style:none;padding:0;margin:0"></ul>
-  </div>
-  </div>
 </div>
-
+<header class="bar">
+<div><span class="badge" id="user-badge">—</span></div>
+<div class="actions">
+<a class="btn" href="profile.html">Perfil</a>
+<a class="btn" href="index.html" id="btn-logout">Sair</a>
+</div>
+</header>
+<h1>Acionar Viatura</h1>
+<form id="form">
+<label for="viatura">Viatura</label>
+<select id="viatura" required="">
+<option disabled="" selected="" value="">Selecione…</option>
+<option>ABT-1</option><option>ABT-2</option>
+<option>UR-1</option><option>UR-2</option>
+</select>
+<div class="row cols-2">
+<div>
+<label for="endereco">Endereço</label>
+<input autocomplete="street-address" id="endereco" placeholder="Rua, número, bairro, cidade" required=""/>
+</div>
+<div>
+<label for="referencia">Referência</label>
+<input autocomplete="on" id="referencia" placeholder="Ponto de referência (opcional)"/>
+</div>
+</div>
+<div class="field">
+</div>
+<label for="obs">Observações</label>
+<textarea id="obs" placeholder="Ex.: Vítima consciente, acesso por rua lateral…"></textarea><label for="occ-type">Tipo de Ocorrência</label><br/><select id="occ-type" required="">
+<option disabled="" selected="" value="">Selecione…</option>
+<option>Colisão carro x carro</option>
+<option>Colisão carro x moto</option>
+<option>Queda da própria altura</option>
+<option>Queda de plano elevado</option>
+<option>Ferimento por arma branca</option>
+<option>Agressão física</option>
+<option>Surto psicótico</option>
+<option>Tentativa de suicídio</option>
+</select>
+<div class="actions">
+<button class="btn primary" type="submit">Acionar</button>
+<button class="btn ghost" type="reset">Limpar</button>
+</div>
+<div class="status" id="status"></div>
+<!-- Painel de histórico de acionamento movido para fora do form -->
+</form>
+</div>
+<div class="card" id="historico-panel" style="margin-top:1.5em">
+<h2>Histórico de Acionamentos</h2>
+<ul id="historico-list" style="display:none"></ul><div class="list" id="hist-list"></div><div class="empty" id="hist-empty">Sem acionamentos.</div>
+</div>
+</div>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
-  import { getDatabase, ref, push, set, serverTimestamp, get, child, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { getDatabase, ref, push, set, serverTimestamp, get, child, onValue, onChildAdded, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
   import { firebaseConfig } from "./config.js";
 
   const session = JSON.parse(localStorage.getItem('session')||'null');
@@ -149,44 +139,202 @@
 
       form.reset(); document.getElementById('viatura').selectedIndex=0;
       status('Acionamento enviado!','ok');
-      // Atualiza histórico após novo acionamento
-      carregarHistorico();
+      // Histórico atualiza em tempo real via onChildAdded
     }catch(err){ console.error(err); status('Falha ao acionar.','err'); }
   });
 
-  // Função para carregar e exibir histórico de acionamentos
-  function carregarHistorico() {
-    const historicoList = document.getElementById('historico-list');
-    historicoList.innerHTML = '<li>Carregando...</li>';
-    const q = query(ref(db, 'dispatches'), orderByChild('createdAt'));
-        onValue(q, (snapshot) => {
-      const arr = [];
-      snapshot.forEach(childSnap => {
-        arr.push(childSnap.val());
-      });
-      // Ordena do mais recente para o mais antigo
-      arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          historicoList.innerHTML = arr.length ? arr.map(item => {
-            let dataHora = '';
-            if (item.createdAt) {
-              const d = new Date(item.createdAt);
-              const data = d.toLocaleDateString('pt-BR');
-              const hora = d.toLocaleTimeString('pt-BR');
-              dataHora = `${data} ${hora}`;
-            }
-            return `<li style="border-bottom:1px solid #eee;padding:0.5em 0">
-              <b>Data/Hora:</b> <span style="color:#888">${dataHora}</span><br>
-              <b>${item.viatura || ''}</b> - ${item["occ-type"] || ''}<br>
-              <b>Observações:</b> ${item.observacoes ? item.observacoes : ''}<br>
-              <b>Endereço:</b> ${item.endereco ? item.endereco : ''}<br>
-              <b>Referência:</b> ${item.referencia ? item.referencia : ''}<br>
-            </li>`;
-      }).join('') : '<li>Nenhum acionamento registrado.</li>';
-    });
+  
+
+// === Histórico de acionamentos (cards iguais ao team-panel) ===
+const histList = document.getElementById('hist-list');
+const histEmpty = document.getElementById('hist-empty');
+
+function fmt(ts){
+  if (!ts) return '—';
+  try{ return new Date(ts).toLocaleString(); }catch{ return String(ts); }
+}
+
+function addCard(d, id){
+  const wrap = document.createElement('div'); wrap.className='item';
+  const tipo = d.tipoOcorrencia || d["occ-type"] || '';
+  wrap.innerHTML = `
+    <div><b>Data/Hora:</b> <span style="color:#888">${fmt(d.createdAt)}</span></div>
+    <div><b>${d.viatura||'—'}</b> - ${tipo || '—'}</div> 
+    <div><b>Observações:</b> ${d.observacoes||'—'}</div>
+    <div><b>Endereço:</b> ${d.endereco||'—'}</div>
+    <div><b>Referência:</b> ${d.referencia||'—'}</div>
+    <div class="receipts-wrap">
+      <div class="k" style="margin-top:6px;margin-bottom:4px">Confirmações</div>
+      <div id="rc-${id}" class="receipts-line">Confirmados:</div>
+    </div>
+  `;
+  histList.prepend(wrap);
+  if (histEmpty) histEmpty.style.display='none';
+}
+
+const __nameCache = {};
+async function displayName(id){
+  if (!id) return '';
+  if (__nameCache[id]) return __nameCache[id];
+  try{
+    const s = await get(child(ref(db,'users'), id));
+    if (s.exists()){
+      const u = s.val()||{};
+      const nm = (u.nomeGuerra||u.warname||'').trim() || id;
+      const pk = (u.patente||u.rank||'').trim();
+      const label = pk ? (pk + ' ' + nm) : nm;
+      __nameCache[id] = label; return label;
+    }
+  }catch(e){}
+  __nameCache[id] = id; return id;
+}
+
+function mountReceiptsUI(id, viatura){
+  const rcEl = document.getElementById('rc-'+id);
+  if (!rcEl) return;
+  rcEl.dataset.viatura = viatura || '';
+  let roster = null, receipts = null;
+
+  function render(){
+    const rosterIds = roster ? Object.keys(roster) : [];
+    const receiptIds = receipts ? Object.keys(receipts) : [];
+    const total = rosterIds.length || null;
+    const okCount = receiptIds.length;
+    const pend = total ? rosterIds.filter(x => !receiptIds.includes(x)) : [];
+
+    const buildPills = async (ids, cls) => {
+      const labels = await Promise.all(ids.map(id => displayName(id)));
+      return labels.map(l => `<span class="pill ${cls}">${l}</span>`).join(' ');
+    };
+
+    (async ()=>{
+      let header = total ? `${okCount} de ${total}` : `${okCount}`;
+      let html = `<div class="muted">Confirmados: </div>`;
+      html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(receiptIds, 'ok')}</div>`;
+      if (total){
+        html += `<div class="muted" style="margin-top:4px">Pendentes: </div>`;
+        html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(pend, 'warn')}</div>`;
+        html = `<div class="counts"><b>${header}</b></div>` + html;
+      }
+      rcEl.innerHTML = html;
+    })();
   }
 
-  // Carregar histórico ao abrir a página
-  carregarHistorico();
+  onValue(ref(db, `roster_by_viatura/${rcEl.dataset.viatura}`), (s)=>{ roster = s.exists()? s.val(): null; render(); });
+  onValue(ref(db, `dispatches/${id}/receipts`), (s)=>{ receipts = s.exists()? s.val(): null; render(); });
+}
+
+// Attach last 20 dispatches
+const histQuery = query(ref(db,'dispatches'), limitToLast(20));
+onChildAdded(histQuery, (snap)=>{
+  const d = snap.val()||{}; const id = snap.key;
+  addCard(d, id);
+  mountReceiptsUI(id, d.viatura||'');
+});
+
 </script>
-</body>
+<div class="section"><h2>Histórico de acionamentos</h2><div class="list" id="list"></div><div class="empty" id="empty">Sem acionamentos.</div></div><script id="disp-history-module" type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+import { getDatabase, ref, query, limitToLast, onChildAdded, onValue, get, child } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+import { firebaseConfig } from "./config.js";
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+const listEl = document.getElementById('list') || document.getElementById('history-list');
+const emptyEl = document.getElementById('empty');
+
+function fmt(ts){
+  if (!ts) return '—';
+  try{
+    const d = new Date(ts);
+    return d.toLocaleString();
+  }catch{ return String(ts); }
+}
+
+// Card identical to team-panel
+function addCard(d, id){
+  const div = document.createElement('div'); div.className='item';
+  const tipo = d.tipoOcorrencia || d["occ-type"] || '';
+  div.innerHTML = `
+    <div><b>Data/Hora:</b> <span style="color:#888">${fmt(d.createdAt)}</span></div>
+    <div><b>${d.viatura||'—'}</b> - ${tipo || '—'}</div> 
+    <div><b>Observações:</b> ${d.observacoes||'—'}</div>
+    <div><b>Endereço:</b> ${d.endereco||'—'}</div>
+    <div><b>Referência:</b> ${d.referencia||'—'}</div>
+    <div class="receipts-wrap">
+      <div class="k" style="margin-top:6px;margin-bottom:4px">Confirmações</div>
+      <div id="rc-${id}" class="receipts-line">Confirmados:</div>
+    </div>
+  `;
+  div.dataset.dispatchId = id;
+  listEl.prepend(div);
+  if (emptyEl) emptyEl.style.display = 'none';
+}
+
+// === Helpers for receipts UI (copied from team-panel) ===
+const __nameCache = {};
+async function displayName(id){
+  if (!id) return '';
+  if (__nameCache[id]) return __nameCache[id];
+  try{
+    const s = await get(child(ref(db,'users'), id));
+    if (s.exists()){
+      const u = s.val()||{};
+      const nm = (u.nomeGuerra||u.warname||'').trim() || id;
+      const pk = (u.patente||u.rank||'').trim();
+      const label = pk ? (pk + ' ' + nm) : nm;
+      __nameCache[id] = label; return label;
+    }
+  }catch(e){}
+  __nameCache[id] = id; return id;
+}
+
+function mountReceiptsUI(id, viatura){
+  const rcEl = document.getElementById('rc-'+id);
+  if (!rcEl) return;
+  rcEl.dataset.viatura = viatura || '';
+
+  let roster = null, receipts = null;
+
+  function render(){
+    const rosterIds = roster ? Object.keys(roster) : [];
+    const receiptIds = receipts ? Object.keys(receipts) : [];
+    const total = rosterIds.length || null;
+    const okCount = receiptIds.length;
+    const pend = total ? rosterIds.filter(x => !receiptIds.includes(x)) : [];
+
+    const buildPills = async (ids, cls) => {
+      const labels = await Promise.all(ids.map(id => displayName(id)));
+      return labels.map(l => `<span class="pill ${cls}">${l}</span>`).join(' ');
+    };
+
+    (async ()=>{
+      let header = total ? `${okCount} de ${total}` : `${okCount}`;
+      let html = `<div class="muted">Confirmados: </div>`;
+      html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(receiptIds, 'ok')}</div>`;
+      if (total){
+        html += `<div class="muted" style="margin-top:4px">Pendentes: </div>`;
+        html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(pend, 'warn')}</div>`;
+        html = `<div class="counts"><b>${header}</b></div>` + html;
+      }
+      rcEl.innerHTML = html;
+    })();
+  }
+
+  // Listen roster and receipts
+  onValue(ref(db, `roster_by_viatura/${rcEl.dataset.viatura}`), (s)=>{ roster = s.exists()? s.val(): null; render(); });
+  onValue(ref(db, `dispatches/${id}/receipts`), (s)=>{ receipts = s.exists()? s.val(): null; render(); });
+}
+
+// Attach query for latest dispatches (no filter)
+const q = query(ref(db,'dispatches'), limitToLast(20));
+onChildAdded(q, (snap)=>{
+  const d = snap.val()||{};
+  const id = snap.key;
+  addCard(d, id);
+  const rc = document.getElementById('rc-' + id);
+  if (rc){ mountReceiptsUI(id, d.viatura||''); }
+});
+</script></body>
 </html>
