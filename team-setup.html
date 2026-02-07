@@ -6,6 +6,39 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Selecionar Viaturas | FireGO</title>
 <link href="assets/style.css" rel="stylesheet"/>
+<style>
+/* === Ajuste visual dos checkboxes de viaturas (harmônico / responsivo) === */
+#viaturas-box{
+  display:grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap:10px !important;
+  align-items:stretch;
+}
+#viaturas-box label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+}
+#viaturas-box input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  transform:none !important;
+  accent-color:#25D366;
+  flex:0 0 auto;
+}
+#viaturas-box span{
+  font-weight:800;
+  letter-spacing:.2px;
+}
+@media (max-width: 420px){
+  #viaturas-box{ grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  #viaturas-box label{ padding:9px 10px; }
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -24,37 +57,68 @@
 </div>
 </header>
 <h1>Minha Escala – Viaturas</h1>
-<p class="help">Selecione as viaturas em que você está atuando agora. Você receberá alertas apenas dessas viaturas.</p>
-<div class="checkbox-row">
-<label class="checkbox"><input type="checkbox" value="ABT-1"/> ABT-1</label>
-<label class="checkbox"><input type="checkbox" value="ABT-2"/> ABT-2</label>
-<label class="checkbox"><input type="checkbox" value="UR-1"/> UR-1</label>
-<label class="checkbox"><input type="checkbox" value="UR-2"/> UR-2</label>
+<p class="help">Selecione o CRBM, a Unidade e as viaturas em que você está atuando. Você receberá alertas apenas dessas viaturas, e somente dentro do período de serviço informado.</p>
+
+<div class="row cols-2">
+  <div>
+    <label for="crbm">CRBM</label>
+    <select id="crbm" required>
+      <option disabled selected value="">Selecione…</option>
+    </select>
+  </div>
+  <div>
+    <label for="unidade">UNIDADE</label>
+    <select id="unidade" required disabled>
+      <option disabled selected value="">Selecione…</option>
+    </select>
+  </div>
 </div>
+
+<div class="card" style="margin:12px 0; padding:14px;">
+  <h3 style="margin:0 0 10px;">Seleção das viaturas</h3>
+  <div id="viaturas-box" class="row" ></div>
+  <div class="muted" id="viaturas-hint" style="margin-top:6px;">Selecione pelo menos 1 viatura.</div>
+</div>
+
+<div class="row cols-2">
+  <div>
+    <label for="inicio-servico">Início de serviço</label>
+    <input id="inicio-servico" type="datetime-local" required />
+  </div>
+  <div>
+    <label for="fim-servico">Fim de serviço</label>
+    <input id="fim-servico" type="datetime-local" required />
+  </div>
+</div>
+
 <div class="actions">
-<button class="btn primary" id="btn-save">Salvar Escala</button>
+  <button class="btn primary" id="btn-save" type="button" type="button">Salvar Escala</button>
 </div>
 <div class="status" id="status"></div>
+
 </div>
 </div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
-import { getDatabase, ref, set, get, child, serverTimestamp, remove } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getDatabase, ref, push, set, get, child, update, remove, serverTimestamp, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 import { firebaseConfig } from "./config.js";
 
 const session = JSON.parse(localStorage.getItem('session')||'{}');
+const UID = String(session.id || session.rg || '').replace(/\D/g,'');
+if (UID) { session.id = UID; try{ localStorage.setItem('session', JSON.stringify(session)); }catch(e){} }
+
 if (!session || session.role !== 'equipe') location.href='index.html';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-try{ await signInAnonymously(auth); }catch(e){ console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
+try{ await signInAnonymously(auth); }catch(e){ console.error('Erro no auth anônimo:', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
 const db  = getDatabase(app);
 
 // Badge label helper
 async function setUserBadge() {
   try{
-    const snap = await get(child(ref(db,'users'), session.id));
+    const snap = await get(child(ref(db,'users'), UID));
     let label = `ID ${session.id} • Guarnição`;
     if (snap.exists()){
       const u = snap.val()||{};
@@ -73,61 +137,299 @@ async function setUserBadge() {
 
 
 const statusEl = document.getElementById('status');
+function pad2(n){ return String(n).padStart(2,'0'); }
+function toLocalInputValue(ms){
+  const d = new Date(ms);
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+
 function status(m,t){ statusEl.textContent=m; statusEl.className='status '+(t||''); }
 
-const inputs = Array.from(document.querySelectorAll('input[type="checkbox"]'));
 
-await setUserBadge();
-// Pre-carregar viaturas do usuário
-(async ()=>{
-  try{
-    const snap = await get(child(ref(db,'users'), session.id));
-    if (snap.exists()){
-      const data = snap.val()||{};
-      const viaturas = data.viaturas || [];
-      inputs.forEach(i => i.checked = viaturas.includes(i.value));
-    }
-  }catch(e){ console.error('preload viaturas', e); }
-})();
+const crbmSel = document.getElementById('crbm');
+const unidadeSel = document.getElementById('unidade');
+const viaturasBox = document.getElementById('viaturas-box');
+const viaturasHint = document.getElementById('viaturas-hint');
+const inicioEl = document.getElementById('inicio-servico');
+const fimEl = document.getElementById('fim-servico');
+
+function getSelectedViaturas(){
+  const box = document.getElementById('viaturas-box') || document;
+  const all = Array.from(box.querySelectorAll('input[type="checkbox"]'));
+  const checked = all.filter(el => el.checked);
+  const vals = checked.map(el => (el.value || '').toString().trim()).filter(Boolean);
+  if (vals.length) return Array.from(new Set(vals));
+
+  // Fallback: tenta extrair o prefixo do texto ao lado (caso o value esteja vazio)
+  const fallback = checked.map(el => {
+    const row = el.closest('.viatura-row') || el.parentElement;
+    const t = row ? row.textContent : '';
+    const m = (t||'').match(/([A-Z]{2,4}-\d+)/);
+    return m ? m[1] : '';
+  }).filter(Boolean);
+  return Array.from(new Set(fallback));
+}
+
+
+
+async function loadCRBM(){
+  const snap = await get(ref(db,'crbm'));
+  const data = (snap.exists() ? snap.val() : {}) || {};
+  crbmSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+  Object.values(data).forEach((c)=>{
+    const p = (c.prefixo || c.id || '').toString();
+    if (!p) return;
+    const opt = document.createElement('option');
+    opt.value = p;
+    opt.textContent = p;
+    crbmSel.appendChild(opt);
+  });
+}
+
+async function loadUnidadesByCRBM(crbmPrefixo){
+  unidadeSel.disabled = true;
+  unidadeSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+  viaturasBox.innerHTML = '';
+  const snap = await get(ref(db,'unidade'));
+  const data = (snap.exists() ? snap.val() : {}) || {};
+  Object.values(data).forEach((u)=>{
+    const cr = (u.crbmunidade || '').toString();
+    if (cr !== crbmPrefixo) return;
+    const pref = (u.prefixo || u.id || '').toString();
+    const setor = (u.setor || '').toString();
+    if (!pref) return;
+    const opt = document.createElement('option');
+    opt.value = pref;
+    opt.textContent = pref + (setor ? (' - ' + setor) : '');
+    unidadeSel.appendChild(opt);
+  });
+  unidadeSel.disabled = false;
+}
+
+async function loadViaturasByUnidade(unidadePrefixo){
+  viaturasBox.innerHTML = '';
+  viaturasHint.style.display = 'block';
+  const snap = await get(ref(db,'viatura'));
+  const data = (snap.exists() ? snap.val() : {}) || {};
+  const list = Object.values(data).filter(v => (v.unidadeviatura || '').toString() === unidadePrefixo);
+  list.sort((a,b)=> String(a.prefixo||'').localeCompare(String(b.prefixo||''), 'pt-BR', {numeric:true}));
+  if (!list.length){
+    viaturasBox.innerHTML = '<span class="muted">Nenhuma viatura cadastrada para esta unidade.</span>';
+    return;
+  }
+  list.forEach((v)=>{
+    const pref = (v.prefixo || v.id || '').toString();
+    if (!pref) return;
+
+    const label = document.createElement('label');
+    label.style.display='flex';
+    label.style.alignItems='center';
+    label.style.gap='8px';
+    label.style.padding='6px 10px';
+    label.style.border='1px solid rgba(24,110,255,.25)';
+    label.style.borderRadius='999px';
+    label.style.background='rgba(24,110,255,.06)';
+    label.style.cursor='pointer';
+
+    const cb = document.createElement('input');
+    cb.type='checkbox';
+    cb.value=pref;
+    cb.name='viaturas';
+    cb.addEventListener('change', ()=>{
+      const any = getSelectedViaturas().length > 0;
+      viaturasHint.style.display = any ? 'none' : 'block';
+    });
+
+    const span = document.createElement('span');
+    span.textContent = pref;
+
+    label.appendChild(cb);
+    label.appendChild(span);
+    viaturasBox.appendChild(label);
+  });
+}
+
+crbmSel.addEventListener('change', async ()=>{
+  const crbm = crbmSel.value;
+  if (!crbm) return;
+  await loadUnidadesByCRBM(crbm);
+});
+
+unidadeSel.addEventListener('change', async ()=>{
+  const un = unidadeSel.value;
+  if (!un) return;
+  await loadViaturasByUnidade(un);
+});
 
 // Salvar escala + roster_by_viatura
-document.getElementById('btn-save').onclick = async ()=>{
-  const viaturas = inputs.filter(i=>i.checked).map(i=>i.value);
-  if (!viaturas.length){ status('Selecione pelo menos uma viatura.','err'); return; }
-  try{
-    status('Salvando...','');
-    // Leitura anterior
-    const prevSnap = await get(child(ref(db,'users'), session.id));
-    const prev = prevSnap.exists() ? (prevSnap.val().viaturas||[]) : [];
-    // Salva no usuário
-    await set(ref(db, `users/${session.id}/viaturas`), viaturas);
-    await set(ref(db, `users/${session.id}/viaturasUpdatedAt`), serverTimestamp());
 
-    // Diffs para remoções
-    const prevSet = new Set(prev);
+await setUserBadge();
+
+// Pre-carregar dados do usuário (crbm/unidade/viaturas/janela de serviço)
+try{
+  const snap = await get(child(ref(db,'users'), UID));
+  if (snap.exists()){
+    const data = snap.val()||{};
+    const savedCRBM = (data.crbm || '').toString();
+    const savedUnidade = (data.unidade || '').toString();
+
+    await loadCRBM();
+    if (savedCRBM){
+      crbmSel.value = savedCRBM;
+      await loadUnidadesByCRBM(savedCRBM);
+    }
+    if (savedUnidade){
+      unidadeSel.value = savedUnidade;
+      await loadViaturasByUnidade(savedUnidade);
+    }
+
+    // Busca o último serviço salvo (serviceWindowUser/<UID>)
+    let last = null;
+    try{
+      const swSnap = await get(query(ref(db, `serviceWindowUser/${UID}`), limitToLast(1)));
+      if (swSnap.exists()){
+        const obj = swSnap.val()||{};
+        const k = Object.keys(obj)[0];
+        last = obj[k] || null;
+      }
+    }catch(e){}
+
+    const savedViaturas = (last && last.viaturas) ? last.viaturas : [];
+    const startMs = last ? (last.startMs || Date.parse(last.startAt||'')) : null;
+    const endMs   = last ? (last.endMs   || Date.parse(last.endAt||''))   : null;
+
+    // marcar viaturas
+    const checks = Array.from(document.querySelectorAll('input[name="viaturas"]'));
+    checks.forEach(i => i.checked = savedViaturas.includes(i.value));
+    viaturasHint.style.display = getSelectedViaturas().length ? 'none' : 'block';
+
+    // preencher datas
+    if (startMs){
+      const d = new Date(startMs);
+      inicioEl.value = toLocalInputValue(d.getTime());
+    }
+    if (endMs){
+      const d = new Date(endMs);
+      fimEl.value = toLocalInputValue(d.getTime());
+    }
+  }else{
+    await loadCRBM();
+  }
+}catch(e){
+  console.error('preload', e);
+  await loadCRBM();
+}
+
+document.getElementById('btn-save').onclick = async ()=>{
+  try{
+    const crbm = (crbmSel.value || '').trim();
+    const unidade = (unidadeSel.value || '').trim();
+    let viaturas = getSelectedViaturas();
+
+    const inicioVal = (inicioEl.value || '').trim();
+    const fimVal = (fimEl.value || '').trim();
+
+    if (!crbm || !unidade){
+      status('Selecione CRBM e UNIDADE.','err'); return;
+    }
+    console.log('[team-setup] checkboxes total=', document.querySelectorAll('#viaturas-box input[type="checkbox"]').length,
+            'checked=', document.querySelectorAll('#viaturas-box input[type="checkbox"]:checked').length,
+            'selected=', viaturas);
+    if (!viaturas.length){
+      const checkedCount = document.querySelectorAll('#viaturas-box input[type="checkbox"]:checked').length;
+      if (checkedCount>0){
+        // tenta novamente via fallback
+        viaturas = getSelectedViaturas();
+      }
+    }
+    if (!viaturas.length){
+      status('Selecione pelo menos 1 viatura.','err'); return;
+    }
+    if (!inicioVal || !fimVal){
+      status('Informe início e fim de serviço.','err'); return;
+    }
+    const startMs = Date.parse(inicioVal);
+    const endMs = Date.parse(fimVal);
+    const startAt = inicioVal;
+    const endAt = fimVal;
+    if (!isFinite(startMs) || !isFinite(endMs) || endMs <= startMs){
+      status('Intervalo inválido. O fim deve ser após o início.','err'); return;
+    }
+
+    // Buscar última escala salva (serviceWindowUser/<UID>/<services>) para deduplicação e remoções
+    let last = null;
+    try{
+      const lastSnap = await get(query(ref(db, `serviceWindowUser/${UID}`), limitToLast(1)));
+      if (lastSnap.exists()){
+        const obj = lastSnap.val()||{};
+        const k = Object.keys(obj)[0];
+        last = obj[k] || null;
+        if (last) last.__key = k;
+      }
+    }catch(e){}
+
+    const prev = (last && Array.isArray(last.viaturas)) ? last.viaturas : [];
+    const prevCrbm = (last && last.crbm) ? String(last.crbm) : '';
+    const prevUnid = (last && last.unidade) ? String(last.unidade) : '';
+    const prevStartMs = last ? Number(last.startMs || Date.parse(last.startAt||'')) : 0;
+    const prevEndMs   = last ? Number(last.endMs   || Date.parse(last.endAt||''))   : 0;
+
+    const normArr = (a)=> (Array.isArray(a)? a.map(x=>String(x).trim()).filter(Boolean).sort() : []);
+    const a1 = normArr(prev), a2 = normArr(viaturas);
+    const sameArr = (a,b)=> a.length===b.length && a.every((v,i)=>v===b[i]);
+
+    const isSameScale = !!last
+      && String(crbm) === String(prevCrbm)
+      && String(unidade) === String(prevUnid)
+      && sameArr(a1, a2)
+      && Number(startMs) === Number(prevStartMs)
+      && Number(endMs) === Number(prevEndMs);
+
+    // Atualiza dados fixos do usuário (sempre)
+    await set(ref(db, `users/${UID}/crbm`), crbm);
+    await set(ref(db, `users/${UID}/unidade`), unidade);
+
+    // Só cria novo registro se houver mudança em relação ao último
+    if (!isSameScale){
+      const swNode = push(ref(db, `serviceWindowUser/${UID}`));
+      const swObj = {
+        crbm, unidade,
+        startAt, endAt,
+        startMs, endMs,
+        viaturas,
+        updatedAt: serverTimestamp(),
+        updatedAtMs: Date.now()
+      };
+      await set(swNode, swObj);
+    }
+// Remover campos antigos (substituídos por serviceWindowUser)
+    try{ await remove(ref(db, `users/${UID}/serviceWindow`)); }catch(e){}
+    try{ await remove(ref(db, `users/${UID}/viaturas`)); }catch(e){}
+    try{ await remove(ref(db, `users/${UID}/viaturasUpdatedAt`)); }catch(e){}
+// Diferenças para remoções
     const nextSet = new Set(viaturas);
     const toDel = prev.filter(v => !nextSet.has(v));
 
     // Info mínima do usuário para label
-    let u = prevSnap.exists() ? prevSnap.val() : {};
-    if (!u || Object.keys(u).length===0){
-      const s2 = await get(child(ref(db,'users'), session.id));
-      u = s2.exists()? s2.val(): {};
-    }
+    let u = {};
+    try{ const uSnap = await get(child(ref(db,'users'), UID)); u = uSnap.exists()? (uSnap.val()||{}) : {}; }catch(e){};
     const label = (u && (u.nomeGuerra||u.warname||'').trim()) || session.id;
     const rank  = (u && (u.patente||u.rank||'').trim()) || '';
 
-    // Grava roster em TODAS as selecionadas (idempotente) e remove das desmarcadas
+    // Grava roster em TODAS as selecionadas e remove das desmarcadas
     for (const v of viaturas){
-      await set(ref(db, `roster_by_viatura/${v}/${session.id}`), {
-        id: session.id, nome: label, patente: rank, updatedAt: serverTimestamp()
+      await set(ref(db, `roster_by_viatura/${v}/${UID}`), {
+        id: session.id, nome: label, patente: rank,
+        crbm, unidade,
+        startMs, endMs, startAt, endAt,
+        updatedAt: serverTimestamp()
       });
     }
     for (const v of toDel){
-      await remove(ref(db, `roster_by_viatura/${v}/${session.id}`));
+      await remove(ref(db, `roster_by_viatura/${v}/${UID}`));
     }
 
-    status('Escala salva! Redirecionando para o painel…','ok');
+    status(isSameScale ? 'Escala sem alterações (mantida). Indo para o painel…' : 'Escala salva! Indo para o painel…','ok');
     setTimeout(()=> location.href='team-panel.html', 500);
   }catch(e){
     console.error('[setup] Falha ao salvar:', e);

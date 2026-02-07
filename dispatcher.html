@@ -6,6 +6,209 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Despachante | FireGO</title>
 <link href="assets/style.css" rel="stylesheet"/>
+<style>
+/* === Ajuste visual dos checkboxes de viaturas (Dispatcher) === */
+#viaturas-unidade,
+#viaturas-box{
+  display:grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap:10px !important;
+  align-items:stretch;
+}
+#viaturas-unidade label,
+#viaturas-box label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+}
+#viaturas-unidade input[type="checkbox"],
+#viaturas-box input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  transform:none !important;
+  accent-color:#ffb703;
+  flex:0 0 auto;
+}
+#viaturas-unidade span,
+#viaturas-box span{
+  font-weight:800;
+  letter-spacing:.2px;
+}
+@media (max-width: 420px){
+  #viaturas-unidade,
+  #viaturas-box{
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+  #viaturas-unidade label,
+  #viaturas-box label{
+    padding:9px 10px;
+  }
+}
+
+/* === Ajuste visual dos checkboxes de viaturas (dispatcher) === */
+#viaturas-box{
+  display:grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap:10px !important;
+  align-items:stretch;
+}
+#viaturas-box label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+}
+#viaturas-box input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  transform:none !important;
+  accent-color:#25D366;
+  flex:0 0 auto;
+}
+#viaturas-box span{
+  font-weight:800;
+  letter-spacing:.2px;
+}
+@media (max-width: 420px){
+  #viaturas-box{ grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  #viaturas-box label{ padding:9px 10px; }
+}
+
+
+.vtline{margin-top:2px;font-size:13px}
+
+/* === Histórico: badges Viatura/Unidade === */
+.vt-pref{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:12px;
+  font-weight:950;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+  color:#fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 10px 22px rgba(0,0,0,.22);
+}
+.vt-p1{ background: linear-gradient(135deg,#3b82f6,#1d4ed8); }
+.vt-p2{ background: linear-gradient(135deg,#a855f7,#6d28d9); }
+.vt-p3{ background: linear-gradient(135deg,#14b8a6,#0f766e); }
+.vt-p4{ background: linear-gradient(135deg,#f97316,#c2410c); }
+.vt-p5{ background: linear-gradient(135deg,#ef4444,#b91c1c); }
+.vt-p6{ background: linear-gradient(135deg,#22c55e,#15803d); }
+
+.vt-unit{
+  display:inline-block;
+  margin-left:8px;
+  padding:3px 8px;
+  border-radius:999px;
+  font-weight:900;
+  letter-spacing:.2px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.92);
+}
+
+
+/* === Badge Despachante === */
+.dispatcher-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:900;
+  letter-spacing:.2px;
+  background: linear-gradient(135deg,#0ea5e9,#0369a1);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);
+}
+.dispatcher-badge span{opacity:.95}
+
+
+/* === Badge do Despachante (Histórico) === */
+.disp-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:#e5e7eb;color:#374151;font-size:0.75rem;font-weight:600;}
+.disp-badge small{ font-weight:850; opacity:.92; }
+
+
+/* Confirmações por viatura (Dispatcher Histórico) */
+.ack-row{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px 0; }
+.ack-user{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:0.78rem;
+  font-weight:800;
+  letter-spacing:.2px;
+  background:rgba(0,0,0,.16);
+  border:2px solid #f2c94c; /* amarelo pendente */
+  color:rgba(255,255,255,.92);
+}
+.ack-user.ok{ border-color:#22c55e; } /* verde confirmado */
+
+
+
+.ack-time{
+  display:block;
+  margin-top:2px;
+  font-size:10px;
+  font-weight:700;
+  color:#22c55e;
+  opacity:.95;
+}
+
+/* Agrupador visual de viatura + usuários (Histórico de Acionamentos) */
+.vu-group{
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:10px;
+  padding:10px 12px;
+  margin:12px 0;
+  background:rgba(255,255,255,0.03);
+}
+
+/* Linha de confirmações (Histórico de Acionamentos) */
+#historico-panel .receipts-line{
+  font-size: inherit;
+  color: inherit;
+  font-family: inherit;
+  font-weight: inherit;
+}
+
+.vi-group{
+  border:2px solid rgba(255,255,255,0.38);
+  border-radius:10px;
+  padding:10px 12px;
+  margin:12px 0;
+  background:rgba(255,255,255,0.03);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.25) inset;
+}
+.vu-group > *:not(:last-child){
+  margin-bottom:6px;
+}
+
+/* WhatsApp link no badge de confirmação (igual team-panel) */
+.wa-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:22px;
+  height:22px;
+  margin-left:6px;
+  border-radius:7px;
+  background:#25D366;
+  border:1px solid #25D366;
+  text-decoration:none;
+  cursor:pointer;
+}
+.wa-link svg{display:block;opacity:.95}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -26,42 +229,71 @@
 </header>
 <h1>Acionar Viatura</h1>
 <form id="form">
-<label for="viatura">Viatura</label>
-<select id="viatura" required="">
-<option disabled="" selected="" value="">Selecione…</option>
-<option>ABT-1</option><option>ABT-2</option>
-<option>UR-1</option><option>UR-2</option>
-</select>
-<div class="row cols-2">
-<div>
-<label for="endereco">Endereço</label>
-<input autocomplete="street-address" id="endereco" placeholder="Rua, número, bairro, cidade" required=""/>
-</div>
-<div>
-<label for="referencia">Referência</label>
-<input autocomplete="on" id="referencia" placeholder="Ponto de referência (opcional)"/>
-</div>
-</div>
-<div class="field">
-</div>
-<label for="obs">Observações</label>
-<textarea id="obs" placeholder="Ex.: Vítima consciente, acesso por rua lateral…"></textarea><label for="occ-type">Tipo de Ocorrência</label><br/><select id="occ-type" required="">
-<option disabled="" selected="" value="">Selecione…</option>
-<option>Colisão carro x carro</option>
-<option>Colisão carro x moto</option>
-<option>Queda da própria altura</option>
-<option>Queda de plano elevado</option>
-<option>Ferimento por arma branca</option>
-<option>Agressão física</option>
-<option>Surto psicótico</option>
-<option>Tentativa de suicídio</option>
-</select>
-<div class="actions">
-<button class="btn primary" type="submit">Acionar</button>
-<button class="btn ghost" type="reset">Limpar</button>
-</div>
-<div class="status" id="status"></div>
-<!-- Painel de histórico de acionamento movido para fora do form -->
+  <div class="row cols-2">
+    <div>
+      <label for="crbm">CRBM</label>
+      <select id="crbm" required>
+        <option disabled selected value="">Selecione…</option>
+      </select>
+    </div>
+    <div>
+      <label for="unidade">UNIDADE</label>
+      <select id="unidade" required disabled>
+        <option disabled selected value="">Selecione…</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card" style="margin:12px 0; padding:14px;">
+    <h3 style="margin:0 0 10px;">Viaturas da Unidade</h3>
+    <div id="viaturas-box" class="row" ></div>
+    <div class="muted" id="viaturas-hint" style="margin-top:6px;">Selecione pelo menos 1 viatura.</div>
+  </div>
+
+  <div class="row cols-2">
+    <div>
+      <label for="occ-type">Natureza da Ocorrência</label>
+      <select id="occ-type" required>
+        <option disabled selected value="">Selecione…</option>
+      </select>
+    </div>
+    <div>
+      <label for="obs">Observações da Ocorrência</label>
+      <input id="obs" placeholder="Ex.: vítimas, riscos, informações adicionais"/>
+    </div>
+  </div>
+
+  <div class="card" style="margin:12px 0; padding:14px;">
+    <h3 style="margin:0 0 10px;">Endereço</h3>
+    <div class="row cols-2">
+      <div>
+        <label for="setor">Setor / Bairro</label>
+        <select id="setor" required>
+          <option disabled selected value="">Selecione…</option>
+        </select>
+      </div>
+      <div>
+        <label for="logradouro">Logradouro</label>
+        <input id="logradouro" required placeholder="Rua / Avenida / Alameda"/>
+      </div>
+    </div>
+    <div class="row cols-2">
+      <div>
+        <label for="numero">Número</label>
+        <input id="numero" required inputmode="numeric" placeholder="Ex.: 123"/>
+      </div>
+      <div>
+        <label for="referencia">Ponto de Referência</label>
+        <input id="referencia" placeholder="Opcional"/>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" type="submit">Acionar</button>
+    <button class="btn ghost" type="reset">Limpar</button>
+  </div>
+  <div class="status" id="status"></div>
 </form>
 </div>
 <div class="card" id="historico-panel" style="margin-top:1.5em">
@@ -70,19 +302,215 @@
 </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
-  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
-  import { getDatabase, ref, push, set, serverTimestamp, get, child, onValue, onChildAdded, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getDatabase, ref, push, set, get, child, update, remove, serverTimestamp, onValue, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   import { firebaseConfig } from "./config.js";
 
   const session = JSON.parse(localStorage.getItem('session')||'null');
   if (!session || session.role !== 'despachante') location.href='index.html';
+  const sessionRg = String(session?.id || session?.rg || '').replace(/\D/g,'');
+
+  const __fromPosto = (session?.user?.posto_graduacao || session?.posto_graduacao || session?.postoGraduacao || session?.postoGrad || session?.patente || session?.graduacao || session?.posto || '').toString().trim();
+  const __fromNome  = (session?.user?.nome_guerra || session?.nome_guerra || session?.nomeGuerra || session?.nome || '').toString().trim();
+  const __fromLabel = (`${__fromPosto} ${__fromNome}`).trim() || __fromNome || __fromPosto || 'Despachante';
+
+  const __phoneCache = {};
+  async function getUserPhone(rg){
+    const key = String(rg||'').replace(/\D/g,'');
+    if (!key) return '';
+    if (Object.prototype.hasOwnProperty.call(__phoneCache, key)) return __phoneCache[key] || '';
+    try{
+      const s = await get(ref(db, `users/${key}`));
+      const u = s.exists() ? (s.val()||{}) : {};
+      const phone = (u.celular || u.cel || u.telefone || u.phone || '').toString();
+      __phoneCache[key] = phone;
+      return phone;
+    }catch(e){
+      __phoneCache[key] = '';
+      return '';
+    }
+  }
+
+  function phoneToE164(phone){
+    const digits = String(phone||'').replace(/\D/g,'');
+    if (!digits) return '';
+    if (digits.startsWith('55') && digits.length >= 12) return digits;
+    if (digits.length === 10 || digits.length === 11) return '55' + digits;
+    return digits;
+  }
+
+  async function wireWhatsAppLinks(container){
+    const links = Array.from(container.querySelectorAll('a.wa-link[data-uid]'));
+    for (const a of links){
+      const uid = a.dataset.uid || '';
+      const to  = decodeURIComponent(a.dataset.to || '');
+      const phone = await getUserPhone(uid);
+      const e164 = phoneToE164(phone);
+      if (!e164){
+        a.style.display = 'none';
+        continue;
+      }
+      const msg = `Olá, ${to}! Aqui é o ${__fromLabel}.`;
+      a.href = `https://web.whatsapp.com/send?phone=${e164}&text=${encodeURIComponent(msg)}`;
+      a.style.display = 'inline-flex';
+    }
+  }
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   try { await signInAnonymously(auth); }
   catch (e) { console.error('auth anon', e); alert("Erro de autenticação. Habilite Anonymous no Firebase."); }
   const db  = getDatabase(app);
+
+
+  // === Seletores: CRBM -> UNIDADE -> VIATURAS (checkbox) ===
+  const crbmSel = document.getElementById('crbm');
+  const unidadeSel = document.getElementById('unidade');
+  const viaturasBox = document.getElementById('viaturas-box');
+  const viaturasHint = document.getElementById('viaturas-hint');
+  const setorSel = document.getElementById('setor');
+  const occSel = document.getElementById('occ-type');
+
+  const cacheCRBM = {};
+  const cacheUnidade = {};
+  const cacheViatura = {};
+
+  const FALLBACK_SETORES_GOIANIA = ["Bueno", "Central", "Criméia Leste", "Goiânia 2", "Jardim América", "Oeste", "Sul"];
+  const FALLBACK_TIPOS_OCORRENCIA = ["Afogamento", "Agressão física", "Colisão Carro x Carro", "Colisão Carro x Moto", "Convulsão", "Crise de ansiedade", "Engasgamento", "Incêndio em edificação", "Incêndio em veículo", "Mal Súbito", "PCR", "Queda da Própria Altura", "Queda de Plano Elevado", "Queda de moto", "Surto Psicótico"];
+
+  async function loadCRBM(){
+    const snap = await get(ref(db,'crbm'));
+    const data = (snap.exists() ? snap.val() : {}) || {};
+    crbmSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+    Object.values(data).forEach((c)=>{
+      const p = (c.prefixo || c.id || '').toString();
+      if (!p) return;
+      cacheCRBM[p] = c;
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = p;
+      crbmSel.appendChild(opt);
+    });
+  }
+
+  async function loadUnidadesByCRBM(crbmPrefixo){
+    unidadeSel.disabled = true;
+    unidadeSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+    viaturasBox.innerHTML = '';
+    const snap = await get(ref(db,'unidade'));
+    const data = (snap.exists() ? snap.val() : {}) || {};
+    Object.values(data).forEach((u)=>{
+      const cr = (u.crbmunidade || '').toString();
+      if (cr !== crbmPrefixo) return;
+      const pref = (u.prefixo || u.id || '').toString();
+      const setor = (u.setor || '').toString();
+      if (!pref) return;
+      cacheUnidade[pref] = u;
+      const opt = document.createElement('option');
+      opt.value = pref; // value = prefixo
+      opt.textContent = pref + (setor ? (' - ' + setor) : '');
+      unidadeSel.appendChild(opt);
+    });
+    unidadeSel.disabled = false;
+  }
+
+  async function loadViaturasByUnidade(unidadePrefixo){
+    viaturasBox.innerHTML = '';
+    viaturasHint.style.display = 'block';
+    const snap = await get(ref(db,'viatura'));
+    const data = (snap.exists() ? snap.val() : {}) || {};
+    const list = Object.values(data).filter(v => (v.unidadeviatura || '').toString() === unidadePrefixo);
+    list.sort((a,b)=> String(a.prefixo||'').localeCompare(String(b.prefixo||''), 'pt-BR', {numeric:true}));
+    if (!list.length){
+      viaturasBox.innerHTML = '<span class="muted">Nenhuma viatura cadastrada para esta unidade.</span>';
+      return;
+    }
+    list.forEach((v)=>{
+      const pref = (v.prefixo || v.id || '').toString();
+      if (!pref) return;
+      cacheViatura[pref] = v;
+      const label = document.createElement('label');
+      label.style.display='flex';
+      label.style.alignItems='center';
+      label.style.gap='8px';
+      label.style.padding='6px 10px';
+      label.style.border='1px solid rgba(24,110,255,.25)';
+      label.style.borderRadius='999px';
+      label.style.background='rgba(24,110,255,.06)';
+      label.style.cursor='pointer';
+
+      const cb = document.createElement('input');
+      cb.type='checkbox';
+      cb.value=pref;
+      cb.name='viaturas';
+      cb.addEventListener('change', ()=>{
+        const any = getSelectedViaturas().length > 0;
+        viaturasHint.style.display = any ? 'none' : 'block';
+      });
+
+      const span = document.createElement('span');
+      span.textContent = pref;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+      viaturasBox.appendChild(label);
+    });
+  }
+
+  function getSelectedViaturas(){
+    return Array.from(document.querySelectorAll('input[name="viaturas"]:checked')).map(el => el.value);
+  }
+
+  async function loadSetoresGoiania(){
+    setorSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+    const snap = await get(ref(db,'setores'));
+    const data = (snap.exists() ? snap.val() : {}) || {};
+    const list = Object.values(data)
+      .filter(s => (s.municipio || '').toString().toLowerCase() === 'goiânia' || (s.municipio||'').toString().toLowerCase() === 'goiania')
+      .map(s => (s.nome || '').toString())
+      .filter(Boolean);
+
+    const finalList = list.length ? list : FALLBACK_SETORES_GOIANIA;
+
+    finalList
+      .slice()
+      .sort((a,b)=> String(a).localeCompare(String(b), 'pt-BR'))
+      .forEach((nome)=>{
+        const opt = document.createElement('option');
+        opt.value = nome;
+        opt.textContent = nome;
+        setorSel.appendChild(opt);
+      });
+  }
+
+  async function loadTiposOcorrencia(){
+    occSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+    const snap = await get(ref(db,'tiposocorrencia'));
+    const data = (snap.exists() ? snap.val() : {}) || {};
+    Object.values(data)
+      .sort((a,b)=> String(a.nome||'').localeCompare(String(b.nome||''), 'pt-BR'))
+      .forEach((t)=>{
+        const nome = (t.nome || '').toString();
+        if (!nome) return;
+        const opt = document.createElement('option');
+        opt.value = nome;
+        opt.textContent = nome;
+        occSel.appendChild(opt);
+      });
+  }
+
+  crbmSel.addEventListener('change', async ()=>{
+    const crbm = crbmSel.value;
+    if (!crbm) return;
+    await loadUnidadesByCRBM(crbm);
+  });
+
+  unidadeSel.addEventListener('change', async ()=>{
+    const un = unidadeSel.value;
+    if (!un) return;
+    await loadViaturasByUnidade(un);
+  });
 
   
   // Async bootstrap to avoid top-level await
@@ -91,7 +519,7 @@
 
     // Load user profile and update badge
     try {
-      const snap = await get(child(ref(db,'users'), session.id));
+      const snap = await get(child(ref(db,'users'), sessionRg));
       const u = (snap.exists() ? snap.val() : {}) || {};
       const pat = (u.patente || '').toString();
       const war = (u.nomeGuerra || '').toString();
@@ -108,7 +536,7 @@
   })();
 // Badge com Patente + Nome de Guerra
   try {
-    const snap = await get(child(ref(db,'users'), session.id));
+    const snap = await get(child(ref(db,'users'), sessionRg));
     if (snap.exists()) {
       const u = snap.val() || {};
       const label = ((((u.patente||'') + ' ' + (u.nomeGuerra||'')).trim() + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao.toUpperCase()+')') : ''))) + ((u.lotacao && u.lotacao.trim()) ? (' ('+u.lotacao+')') : '');
@@ -122,52 +550,208 @@
 
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();
-    const viatura = document.getElementById('viatura').value.trim();
-    const endereco = document.getElementById('endereco').value.trim();
-    const referencia = document.getElementById('referencia').value.trim();
-    const obs = document.getElementById('obs').value.trim();
-    const occType = document.getElementById('occ-type').value.trim();
-    if (!viatura || !endereco){ status('Preencha os campos obrigatórios.','err'); return; }
+
+    const crbm = (document.getElementById('crbm').value || '').trim();
+    const unidade = (document.getElementById('unidade').value || '').trim();
+    const viaturas = getSelectedViaturas();
+
+    const tipoOcorrencia = (document.getElementById('occ-type').value || '').trim();
+    const observacoes = (document.getElementById('obs').value || '').trim();
+
+    const setor = (document.getElementById('setor').value || '').trim();
+    const logradouro = (document.getElementById('logradouro').value || '').trim();
+    const numero = (document.getElementById('numero').value || '').trim();
+    const referencia = (document.getElementById('referencia').value || '').trim();
+
+    if (!crbm || !unidade){ status('Selecione CRBM e UNIDADE.','err'); return; }
+    if (!viaturas.length){ status('Selecione ao menos 1 viatura para acionar.','err'); return; }
+    if (!tipoOcorrencia){ status('Selecione a natureza da ocorrência.','err'); return; }
+    if (!setor || !logradouro || !numero){ status('Preencha Setor/Bairro, Logradouro e Número.','err'); return; }
 
     try{
       const node = push(ref(db,'dispatches'));
-      const payload = { id: node.key, viatura, endereco, referencia, observacoes: obs,
-                        "occ-type": occType,
-                        createdAt: serverTimestamp(), status:'novo', by: session.id };
-      await set(node, payload);
-      await set(ref(db, `by_viatura/${viatura}/${node.key}`), payload);
+      const endereco = { setor, logradouro, numero, referencia };
+      const enderecoTexto = `${logradouro}, ${numero} - ${setor}, Goiânia/GO`;
 
-      form.reset(); document.getElementById('viatura').selectedIndex=0;
+            const uSnap = await get(child(ref(db,'users'), sessionRg));
+      const user = (uSnap.exists() ? uSnap.val() : {}) || {};
+
+            const __dispRG = (sessionRg || String(user?.rg||'').replace(/\D/g,'') || '');
+      const __dispPosto = (user?.posto_graduacao || user?.postoGraduacao || user?.postoGrad || user?.posto || session?.posto_graduacao || session?.postoGraduacao || session?.postoGrad || session?.patente || session?.graduacao || session?.posto || (session?.user?.posto_graduacao) || (session?.user?.posto) || '').toString();
+      console.log('[dispatch] dispatcher fields', {rg: __dispRG, posto_graduacao: __dispPosto});
+
+      const payload = {        dispatcher: {
+          rg: (sessionRg || String(user?.rg||'').replace(/\D/g,'') || '').toString(),
+          posto_graduacao: (user?.posto_graduacao || user?.postoGraduacao || user?.postoGrad || user?.posto || session?.posto_graduacao || session?.postoGraduacao || session?.postoGrad || session?.patente || session?.graduacao || session?.posto || (session?.user?.posto_graduacao) || (session?.user?.posto) || '').toString(),
+          nome_guerra: (user?.nome_guerra || user?.nomeGuerra || user?.nome || session?.nome_guerra || session?.nomeGuerra || session?.nome || '').toString(),
+          lotacao: (user?.lotacao || user?.unidade || user?.unidadePrefixo || session?.lotacao || session?.unidade || '').toString()
+        },
+        id: node.key,
+        crbm,
+        unidade,
+        viaturas,
+        endereco,
+        enderecoTexto,
+        referencia,
+        tipoOcorrencia,
+        observacoes,
+        createdAt: serverTimestamp(),
+        createdAtMs: Date.now(),
+        status:'novo',
+        by: session.id
+      };
+
+      // Construir lista de alvos (usuários em serviço nas viaturas selecionadas) a partir do roster_by_viatura
+      const targets = {};
+      for (const v of viaturas){
+        try{
+          const rs = await get(ref(db, `roster_by_viatura/${v}`));
+          const roster = (rs.exists() ? rs.val() : {}) || {};
+          Object.entries(roster).forEach(([uid, info])=>{
+            const startMs = Number(info?.startMs || 0);
+            const endMs   = Number(info?.endMs || 0);
+            const nowMs   = Date.now();
+            if (startMs && endMs && (nowMs < startMs || nowMs > endMs)) return;
+            // Se o mesmo usuário estiver em mais de uma viatura, manter em todas
+            const prev = targets[uid] || null;
+            const prevList = prev
+              ? (Array.isArray(prev.viaturas) ? prev.viaturas
+                 : (typeof prev.viaturas === 'string' ? prev.viaturas.split(',').map(s=>s.trim()).filter(Boolean)
+                    : (prev.viatura ? [String(prev.viatura).trim()] : [])))
+              : [];
+            const nextList = prevList.includes(v) ? prevList : [...prevList, v];
+
+            targets[uid] = {
+              ...(prev || {}),
+              uid,
+              viatura: prev?.viatura || v,         // mantém compatibilidade (primeira viatura)
+              viaturas: nextList,                 // lista completa
+
+              nome: (info?.nome || '').toString(),
+              patente: (info?.patente || '').toString(),
+              unidade: (info?.unidade || unidade),
+              crbm: (info?.crbm || crbm),
+              startMs: startMs || null,
+              endMs: endMs || null,
+              status: 'pendente',
+              insertedAt: serverTimestamp()
+                        };
+          });
+        }catch(e){
+          console.warn('roster read failed', v, e);
+        }
+      }
+
+      // Multi-path update (garante que índices e targets sejam gravados juntos)
+      const updates = {};
+      updates[`dispatches/${node.key}`] = { ...payload, targets };
+
+      // Fan-out por viatura (compatibilidade)
+      for (const v of viaturas){
+        updates[`by_viatura/${v}/${node.key}`] = payload;
+      }
+      // Fan-out por usuário (entrega garantida ao alvo)
+      for (const uid of Object.keys(targets)){
+        updates[`by_user/${uid}/${node.key}`] = payload;
+      }
+
+      await update(ref(db), updates);
+form.reset();
+      unidadeSel.disabled = true;
+      unidadeSel.innerHTML = '<option disabled selected value="">Selecione…</option>';
+      viaturasBox.innerHTML = '';
+      viaturasHint.style.display = 'block';
+
       status('Acionamento enviado!','ok');
-      // Histórico atualiza em tempo real via onChildAdded
-    }catch(err){ console.error(err); status('Falha ao acionar.','err'); }
+    }catch(err){
+      console.error(err);
+      status('Falha ao acionar.','err');
+    }
   });
 
-  
-
+  // Bootstrap dados de seletores
+  await loadCRBM();
+  await loadSetoresGoiania();
+  await loadTiposOcorrencia();
 // === Histórico de acionamentos (cards iguais ao team-panel) ===
 const histList = document.getElementById('hist-list');
 const histEmpty = document.getElementById('hist-empty');
 
 function fmt(ts){
   if (!ts) return '—';
-  try{ return new Date(ts).toLocaleString(); }catch{ return String(ts); }
+  try{ return new Date(ts).toLocaleString('pt-BR'); }catch{ return String(ts); }
 }
 
 function addCard(d, id){
   const wrap = document.createElement('div'); wrap.className='item';
-  const tipo = d.tipoOcorrencia || d["occ-type"] || '';
-  wrap.innerHTML = `
+
+        const disp = d.dispatcher || {};
+    const dispRg    = (disp.rg || '').toString().trim();
+    const dispPosto = (disp.posto_graduacao || disp.postoGraduacao || disp.postoGrad || disp.posto || '').toString().trim();
+    const dispNome  = (disp.nome_guerra || disp.nomeGuerra || disp.nome || '').toString().trim();
+    const dispLot   = (disp.lotacao || disp.unidade || disp.local || '').toString().trim();
+    const dispTextNow = `${dispPosto} ${dispNome}`.trim();
+    const dispSpanId = `disp-${id}`;
+    const dispLine = (dispPosto || dispNome || dispLot)
+      ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">`
+        + `<span style=\"font-weight:900;opacity:.9\">Despachante:</span>`
+        + `<span class=\"disp-badge\" id=\"${dispSpanId}\" data-rg=\"${dispRg}\">${dispTextNow || '—'}${dispLot ? ` <small>• ${dispLot}</small>` : ''}</span>`
+        + `</div>`
+      : '';
+
+
+  const tipo = d.tipoOcorrencia || d["occ-type"] || d.natureza || '';
+  const unidade = (d.unidade || d.unidadePrefixo || d.unidadeSelecionada || '').toString();
+
+  let viArr = [];
+  if (Array.isArray(d.viaturas)) viArr = d.viaturas;
+  else if (typeof d.viaturas === 'string') viArr = d.viaturas.split(',').map(s=>s.trim()).filter(Boolean);
+  else if (typeof d.viatura === 'string') viArr = d.viatura.split(',').map(s=>s.trim()).filter(Boolean);
+
+  const viLines = viArr.length
+    ? viArr.map((vt,i) => {
+        const safe = String(vt).replace(/[^a-zA-Z0-9_-]/g,'_');
+        return `<div class="vu-group"><div class="vtline"><span class="vt-pref vt-p${(i%6)+1}">${vt}</span>${unidade ? ` <span class="vt-unit">${unidade}</span>` : ''}</div><div class="ack-row" id="ack-${id}-${safe}"></div></div>`;
+      }).join('')
+    : `<div class="vu-group"><div class="vtline"><span class="vt-pref vt-p1">—</span>${unidade ? ` <span class="vt-unit">${unidade}</span>` : ""}</div></div>`;
+
+  const setor = d.setorBairro || d.setor_bairro || d.setor || d.bairro || '';
+  const logr  = d.logradouro || d.rua || '';
+  const num   = d.numero || '';
+  const endereco = (setor || logr || num)
+    ? `${setor}${setor && logr ? ' - ' : ''}${logr}${(logr && num) ? ', ' : ''}${num ? ('Nº ' + num) : ''}`
+    : (d.enderecoTexto || d.endereco || '—');
+
+  const referencia = d.pontoReferencia || d.ponto_referencia || d.referencia || '—';
+  const obs = (d.observacoes ?? d.obs ?? d.observacao ?? '—');
+
+  wrap.innerHTML = `    ${dispLine}
     <div><b>Data/Hora:</b> <span style="color:#888">${fmt(d.createdAt)}</span></div>
-    <div><b>${d.viatura||'—'}</b> - ${tipo || '—'}</div> 
-    <div><b>Observações:</b> ${d.observacoes||'—'}</div>
-    <div><b>Endereço:</b> ${d.endereco||'—'}</div>
-    <div><b>Referência:</b> ${d.referencia||'—'}</div>
+    <div><b>Natureza da Ocorrência:</b> ${tipo || '—'}</div>
+    <div><b>Observações:</b> ${obs}</div>
+    <div><b>Endereço:</b> ${endereco}</div>
+    <div><b>Ponto de Referência:</b> ${referencia}</div>
+    ${viLines}
     <div class="receipts-wrap">
-      <div class="k" style="margin-top:6px;margin-bottom:4px">Confirmações</div>
-      <div id="rc-${id}" class="receipts-line">Confirmados:</div>
-    </div>
-  `;
+      <div id="rc-${id}" class="receipts-line"><b>Confirmações:</b> —</div>
+    </div>`;
+    // completa posto/graduação do despachante quando registros antigos não tiverem salvo
+    try{
+      const badge = document.getElementById(`disp-${id}`);
+      const rg = badge?.getAttribute('data-rg') || '';
+            const missing = badge?.getAttribute('data-missing-posto') === '1';
+      if(badge && rg && missing){
+        getUserByRgCached(rg).then(u=>{
+          if(!u) return;
+                    const posto = (u.posto_graduacao || u.postoGraduacao || u.posto_grad || u.postoGrad || u.posto || '').toString().trim();
+          const nome  = (u.nome_guerra || u.nomeGuerra || u.nome || '').toString().trim();
+          const lot   = (u.lotacao || u.unidade || u.unidadePrefixo || '').toString().trim();
+          const txt = `${posto} ${nome}`.trim() || nome || '—';
+                    badge.innerHTML = `${txt}${lot ? ` <small>• ${lot}</small>` : ''}`;
+          badge.setAttribute('data-missing-posto','0');
+        });
+      }
+    }catch(e){ console.warn('[dispatcher] badge complete fail', e); }
   histList.prepend(wrap);
   if (histEmpty) histEmpty.style.display='none';
 }
@@ -189,38 +773,83 @@ async function displayName(id){
   __nameCache[id] = id; return id;
 }
 
-function mountReceiptsUI(id, viatura){
-  const rcEl = document.getElementById('rc-'+id);
+function mountReceiptsUI(id){
+  const rcEl = document.getElementById(`rc-${id}`);
   if (!rcEl) return;
-  rcEl.dataset.viatura = viatura || '';
-  let roster = null, receipts = null;
 
-  function render(){
-    const rosterIds = roster ? Object.keys(roster) : [];
-    const receiptIds = receipts ? Object.keys(receipts) : [];
-    const total = rosterIds.length || null;
-    const okCount = receiptIds.length;
-    const pend = total ? rosterIds.filter(x => !receiptIds.includes(x)) : [];
+  let targets=null, receipts=null;
 
-    const buildPills = async (ids, cls) => {
-      const labels = await Promise.all(ids.map(id => displayName(id)));
-      return labels.map(l => `<span class="pill ${cls}">${l}</span>`).join(' ');
-    };
+  function normVt(v){ return String(v||'').replace(/[^a-zA-Z0-9_-]/g,'_'); }
 
-    (async ()=>{
-      let header = total ? `${okCount} de ${total}` : `${okCount}`;
-      let html = `<div class="muted">Confirmados: </div>`;
-      html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(receiptIds, 'ok')}</div>`;
-      if (total){
-        html += `<div class="muted" style="margin-top:4px">Pendentes: </div>`;
-        html += `<div class="pill-line" style="margin:.25rem 0">${await buildPills(pend, 'warn')}</div>`;
-        html = `<div class="counts"><b>${header}</b></div>` + html;
-      }
-      rcEl.innerHTML = html;
-    })();
+  function userLabel(t, uid){
+    const posto = (t?.posto_graduacao || t?.postoGraduacao || t?.postoGrad || t?.posto || t?.patente || '').toString().trim();
+    const nome  = (t?.nome_guerra || t?.nomeGuerra || t?.nome || '').toString().trim() || uid;
+    return `${posto} ${nome}`.trim();
   }
 
-  onValue(ref(db, `roster_by_viatura/${rcEl.dataset.viatura}`), (s)=>{ roster = s.exists()? s.val(): null; render(); });
+  function render(){
+    const tkeys = targets ? Object.keys(targets) : [];
+    const rkeys = receipts ? Object.keys(receipts) : [];
+    const total = tkeys.length;
+    const okCount = rkeys.length;
+
+    // 1) Atualiza badges por viatura (pendente=amarelo / confirmado=verde)
+    // limpa todas as ack-rows deste card e repopula conforme targets
+    if (targets){
+      // agrupar por viatura
+      const byVt = {};
+      for (const uid of tkeys){
+        const t = targets[uid] || {};
+        const vts = (()=> {
+        const out = [];
+        const raw = (t.viaturas != null) ? t.viaturas : t.viatura;
+        if (!raw) return out;
+        if (Array.isArray(raw)) {
+          raw.forEach(x=>{ const s=String(x||'').trim(); if (s) out.push(s); });
+          return out;
+        }
+        if (typeof raw === 'object') {
+          Object.keys(raw).forEach(k=>{ const s=String(k||'').trim(); if (s) out.push(s); });
+          return out;
+        }
+        const s = String(raw||'').trim();
+        if (!s) return out;
+        // caso venha "ABT-1, UR-1"
+        s.split(',').map(x=>x.trim()).filter(Boolean).forEach(v=>out.push(v));
+        return out;
+      })();
+      if (!vts.length) continue;
+      for (const vt of vts){
+        if (!byVt[vt]) byVt[vt] = [];
+        byVt[vt].push({uid, t});
+      }
+      }
+      for (const vt of Object.keys(byVt)){
+        const row = document.getElementById(`ack-${id}-${normVt(vt)}`);
+        if (!row) continue;
+        row.innerHTML = byVt[vt].map(({uid,t})=>{
+          const ts = receipts && receipts[uid];
+          const ms = (typeof ts === 'number') ? ts : ((typeof ts === 'string' && /^\d+$/.test(ts)) ? Number(ts) : null);
+          const confirmed = (ms !== null);
+          const timeHtml = confirmed ? `<span class="ack-time">${fmt(ms)}</span>` : '';
+          const toLabel = userLabel(t, uid);
+          const toEnc = encodeURIComponent(toLabel);
+          const waHtml = `<a class="wa-link" data-uid="${uid}" data-to="${toEnc}" href="#" target="_blank" rel="noopener" title="WhatsApp"><svg viewBox="0 0 32 32" width="14" height="14" fill="#ffffff" style="opacity:.95">
+          <path d="M19.11 17.53c-.27-.14-1.58-.78-1.83-.87-.25-.09-.43-.14-.61.14-.18.27-.7.87-.86 1.05-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.19-1.34-.81-.72-1.36-1.61-1.52-1.88-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.48-.83-2.03-.22-.53-.45-.46-.61-.46h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.27 0 1.34.98 2.64 1.11 2.82.14.18 1.93 2.95 4.67 4.13.65.28 1.16.45 1.55.57.65.21 1.24.18 1.71.11.52-.08 1.58-.65 1.8-1.28.22-.63.22-1.17.16-1.28-.07-.11-.25-.18-.52-.32z"/>
+          <path d="M26.73 5.27A13.88 13.88 0 0 0 16 1.75C8.4 1.75 2.25 7.9 2.25 15.5c0 2.42.63 4.77 1.84 6.84L2 30.25l8.09-2.04A13.7 13.7 0 0 0 16 29.25c7.6 0 13.75-6.15 13.75-13.75 0-3.67-1.43-7.12-4.02-9.73zm-10.73 21.6c-2.2 0-4.36-.59-6.23-1.71l-.45-.27-4.8 1.21 1.28-4.67-.29-.48a11.06 11.06 0 0 1-1.7-5.95c0-6.1 4.96-11.06 11.06-11.06 2.95 0 5.72 1.15 7.8 3.24a10.96 10.96 0 0 1 3.23 7.82c0 6.1-4.96 11.06-11.06 11.06z"/>
+        </svg></a>`;
+          return `<span class="ack-user ${confirmed?'ok':''}">${toLabel}${waHtml}${timeHtml}</span>`;
+        }).join('');
+        wireWhatsAppLinks(row);
+      }
+    }
+
+    // 2) Última linha: somente contador
+    const line = total ? `${okCount} de ${total}` : `${okCount}`;
+    rcEl.innerHTML = `<b>Confirmações:</b> ${line}`;
+  }
+
+  onValue(ref(db, `dispatches/${id}/targets`), (s)=>{ targets = s.exists()? s.val(): null; render(); });
   onValue(ref(db, `dispatches/${id}/receipts`), (s)=>{ receipts = s.exists()? s.val(): null; render(); });
 }
 
@@ -229,11 +858,9 @@ const histQuery = query(ref(db,'dispatches'), limitToLast(20));
 onChildAdded(histQuery, (snap)=>{
   const d = snap.val()||{}; const id = snap.key;
   addCard(d, id);
-  mountReceiptsUI(id, d.viatura||'');
-});
-
-</script>
-<div class="section"><h2>Histórico de acionamentos</h2><div class="list" id="list"></div><div class="empty" id="empty">Sem acionamentos.</div></div><script id="disp-history-module" type="module">
+  mountReceiptsUI(id);
+});</script>
+<script id="disp-history-module" type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
 import { getDatabase, ref, query, limitToLast, onChildAdded, onValue, get, child } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
 import { firebaseConfig } from "./config.js";
@@ -263,8 +890,7 @@ function addCard(d, id){
     <div><b>Endereço:</b> ${d.endereco||'—'}</div>
     <div><b>Referência:</b> ${d.referencia||'—'}</div>
     <div class="receipts-wrap">
-      <div class="k" style="margin-top:6px;margin-bottom:4px">Confirmações</div>
-      <div id="rc-${id}" class="receipts-line">Confirmados:</div>
+      <div id="rc-${id}" class="receipts-line"><b>Confirmações:</b> —</div>
     </div>
   `;
   div.dataset.dispatchId = id;

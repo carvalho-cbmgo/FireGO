@@ -146,3 +146,16 @@ select:disabled {
 /* Permission bar for alerts */
 .perm-bar{background:rgba(255,179,0,.1);border:1px solid #ffb300;padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px}
 .btn.small{padding:6px 10px;font-size:13px;border-radius:8px}
+
+
+/* Padronização de inputs de autenticação (login/registro) */
+.auth-input {
+  background: rgba(24, 110, 255, 0.06);
+  border: 1px solid rgba(24, 110, 255, 0.35);
+  color: #0b2a55;
+}
+.auth-input:focus {
+  background: rgba(24, 110, 255, 0.10);
+  border-color: #186EFF;
+  outline: none;
+}

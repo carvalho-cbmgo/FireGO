@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "seedVersion": "7.0.22",
+    "seededAt": "{SERVER_TIMESTAMP}"
+  },
+  "crbm": {
+    "1º CRBM": {
+      "id": "1º CRBM",
+      "prefixo": "1º CRBM",
+      "nome": "1º COMANDO REGIONAL BOMBEIRO MILITAR DA CAPITAL",
+      "localidade": "GOIÂNIA"
+    }
+  },
+  "unidade": {
+    "BSE": {
+      "id": "BSE",
+      "prefixo": "BSE",
+      "nome": "Batalhão de Salvamento em Emergência",
+      "tipo": "Batalhão",
+      "setor": "Setor Aeroporto",
+      "crbmunidade": "1º CRBM"
+    },
+    "1º BBM BOPAR": {
+      "id": "1º BBM BOPAR",
+      "prefixo": "1º BBM BOPAR",
+      "nome": "1º Batalhão Bombeiro Militar",
+      "tipo": "Batalhão",
+      "setor": "Setor Central",
+      "crbmunidade": "1º CRBM"
+    },
+    "2º BBM": {
+      "id": "2º BBM",
+      "prefixo": "2º BBM",
+      "nome": "2º Batalhão Bombeiro Militar",
+      "tipo": "Batalhão",
+      "setor": "Setor Aeroviário",
+      "crbmunidade": "1º CRBM"
+    },
+    "8º BBM": {
+      "id": "8º BBM",
+      "prefixo": "8º BBM",
+      "nome": "8º Batalhão Bombeiro Militar",
+      "tipo": "Batalhão",
+      "setor": "Parque Amazônia",
+      "crbmunidade": "1º CRBM"
+    },
+    "QCG": {
+      "id": "QCG",
+      "prefixo": "QCG",
+      "nome": "Quartel do Comando Geral",
+      "tipo": "Batalhão",
+      "setor": "Jardim América",
+      "crbmunidade": "1º CRBM"
+    },
+    "CSA": {
+      "id": "CSA",
+      "prefixo": "CSA",
+      "nome": "Companhia de Segurança Aeroportuária",
+      "tipo": "Companhia",
+      "setor": "Santa Genoveva",
+      "crbmunidade": "1º CRBM"
+    },
+    "24º CIBM": {
+      "id": "24º CIBM",
+      "prefixo": "24º CIBM",
+      "nome": "24ª Companhia Independente Bombeiro Militar",
+      "tipo": "Companhia Independente",
+      "setor": "Setor Central",
+      "crbmunidade": "1º CRBM"
+    }
+  },
+  "viatura": {
+    "ABT-1": {
+      "id": "ABT-1",
+      "prefixo": "ABT-1",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "1º BBM BOPAR"
+    },
+    "UR-1": {
+      "id": "UR-1",
+      "prefixo": "UR-1",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "1º BBM BOPAR"
+    },
+    "ASA-1": {
+      "id": "ASA-1",
+      "prefixo": "ASA-1",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "1º BBM BOPAR"
+    },
+    "ABT-2": {
+      "id": "ABT-2",
+      "prefixo": "ABT-2",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "8º BBM"
+    },
+    "UR-2": {
+      "id": "UR-2",
+      "prefixo": "UR-2",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "8º BBM"
+    },
+    "ASA-2": {
+      "id": "ASA-2",
+      "prefixo": "ASA-2",
+      "observacao": "Sem alterações",
+      "estado": true,
+      "unidadeviatura": "8º BBM"
+    }
+  },
+  "setores": {
+    "18147": {
+      "id": 18147,
+      "nome": "Central",
+      "municipio": "Goiânia"
+    },
+    "46782": {
+      "id": 46782,
+      "nome": "Goiânia 2",
+      "municipio": "Goiânia"
+    },
+    "88539": {
+      "id": 88539,
+      "nome": "Criméia Leste",
+      "municipio": "Goiânia"
+    },
+    "92276": {
+      "id": 92276,
+      "nome": "Bueno",
+      "municipio": "Goiânia"
+    },
+    "17902": {
+      "id": 17902,
+      "nome": "Sul",
+      "municipio": "Goiânia"
+    },
+    "20191": {
+      "id": 20191,
+      "nome": "Oeste",
+      "municipio": "Goiânia"
+    },
+    "71398": {
+      "id": 71398,
+      "nome": "Jardim América",
+      "municipio": "Goiânia"
+    }
+  },
+  "tiposocorrencia": {
+    "47175": {
+      "id": 47175,
+      "nome": "Colisão Carro x Carro"
+    },
+    "77825": {
+      "id": 77825,
+      "nome": "Colisão Carro x Moto"
+    },
+    "59740": {
+      "id": 59740,
+      "nome": "Queda de moto"
+    },
+    "84374": {
+      "id": 84374,
+      "nome": "Queda da Própria Altura"
+    },
+    "10174": {
+      "id": 10174,
+      "nome": "Queda de Plano Elevado"
+    },
+    "74021": {
+      "id": 74021,
+      "nome": "Surto Psicótico"
+    },
+    "27828": {
+      "id": 27828,
+      "nome": "Crise de ansiedade"
+    },
+    "50523": {
+      "id": 50523,
+      "nome": "Afogamento"
+    },
+    "78232": {
+      "id": 78232,
+      "nome": "Mal Súbito"
+    },
+    "63241": {
+      "id": 63241,
+      "nome": "PCR"
+    },
+    "90123": {
+      "id": 90123,
+      "nome": "Incêndio em veículo"
+    },
+    "72802": {
+      "id": 72802,
+      "nome": "Incêndio em edificação"
+    },
+    "13331": {
+      "id": 13331,
+      "nome": "Agressão física"
+    },
+    "49372": {
+      "id": 49372,
+      "nome": "Engasgamento"
+    },
+    "31606": {
+      "id": 31606,
+      "nome": "Convulsão"
+    }
+  }
+}
