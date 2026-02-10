@@ -117,3 +117,45 @@ select:disabled {
 
 /* linha informativa dos cards */
 .meta { font-size:.95rem; color:#374151; margin:.25rem 0; }
+
+
+
+/* Alarm modal */
+#alarm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999}
+.alarm-card{max-width:520px;width:92%;background:#0f1520;color:#fff;border:1px solid #1f2a3a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.alarm-card header{padding:14px 16px;border-bottom:1px solid #223145;font-weight:700;font-size:18px}
+.alarm-card .content{padding:14px 16px;line-height:1.5}
+.alarm-card .row{margin:.25rem 0}
+.alarm-card .k{color:#a9b7c6}
+.alarm-card footer{padding:14px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #223145}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid #2b3b52;background:#172031;color:#fff;cursor:pointer}
+.btn.primary{background:#1f6feb;border-color:#1f6feb}
+.btn.ghost{background:transparent}
+
+
+
+/* Receipts pills */
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:#0a1324;font-size:12px;margin:2px 4px 2px 0}
+.pill.ok{border-color:#1ecb86;background:rgba(30,203,134,.1)}
+.pill.warn{border-color:#ffcc66;background:rgba(255,204,102,.1)}
+.muted{color:var(--muted); font-size:13px}
+.pill-line{display:flex; flex-wrap:wrap}
+.receipts-line{font-size:14px}
+
+
+/* Permission bar for alerts */
+.perm-bar{background:rgba(255,179,0,.1);border:1px solid #ffb300;padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:8px}
+
+
+/* Padronização de inputs de autenticação (login/registro) */
+.auth-input {
+  background: rgba(24, 110, 255, 0.06);
+  border: 1px solid rgba(24, 110, 255, 0.35);
+  color: #0b2a55;
+}
+.auth-input:focus {
+  background: rgba(24, 110, 255, 0.10);
+  border-color: #186EFF;
+  outline: none;
+}

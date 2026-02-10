@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>FIREGO 7.0.22c — Seed</title>
+  <link rel="stylesheet" href="assets/style.css">
+
+
+</head>
+<body class="bg">
+  <div class="wrap">
+    <div class="card">
+      <h2>Popular base CRBM / UNIDADE / VIATURA</h2>
+      <p class="muted">
+        Esta página grava as instâncias iniciais no Firebase Realtime Database em:
+        <code>crbm</code>, <code>unidade</code>, <code>viatura</code>.
+      </p>
+
+      <div class="row">
+        <button id="btn-seed" class="primary">Executar seed</button>
+        <button id="btn-back" class="ghost">Voltar</button>
+      </div>
+
+      <pre id="log" class="pre"></pre>
+      <p class="muted">
+        Observação: se sua regra do RTDB exigir autenticação, esta página usa Auth Anônimo.
+      </p>
+    </div>
+  </div>
+
+  
+  <script type="module">
+    import { firebaseConfig, FIREGO_VERSION } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    const logEl = document.getElementById("log");
+    const log = (msg) => { logEl.textContent += msg + "\n"; };
+
+    const required = ["apiKey","authDomain","databaseURL","projectId"];
+    const missing = required.filter(k => !firebaseConfig?.[k]);
+    if (missing.length) {
+      alert("Config do Firebase incompleta em config.js. Preencha: " + missing.join(", "));
+      throw new Error("Firebase config incomplete: " + missing.join(", "));
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    await signInAnonymously(auth);
+
+    async function loadSeed() {
+      const res = await fetch("db/seed-firego-7.0.2.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("Falha ao carregar seed JSON: " + res.status);
+      return await res.json();
+    }
+
+    document.getElementById("btn-back").addEventListener("click", (e)=>{
+      e.preventDefault();
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("btn-seed").addEventListener("click", async (e)=>{
+      e.preventDefault();
+      try {
+        logEl.textContent = "";
+        log("Carregando seed JSON...");
+        const seed = await loadSeed();
+
+        const payload = { ...seed };
+        delete payload.meta;
+
+        const counts = Object.fromEntries(Object.entries(payload).map(([k,v]) => [k, Object.keys(v||{}).length]));
+        log("Itens por tabela: " + JSON.stringify(counts));
+        log("Enviando para o RTDB...");
+
+        await update(ref(db), payload);
+
+        log("✅ Seed concluído com sucesso!");
+        log("Versão: " + (seed.meta?.seedVersion || "—"));
+        log("FIREGO_VERSION: " + FIREGO_VERSION);
+      } catch (err) {
+        console.error(err);
+        log("❌ Erro: " + (err?.message || err));
+        alert("Erro ao executar seed: " + (err?.message || err));
+      }
+    });
+
+    console.log("FIREGO Base Limpa 7.0.75 — seed.html carregado (config.js v=" + FIREGO_VERSION + ")");
+  </script>
+
+</body>
+</html>
