@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FIREGO Base Limpa 7.0.75 — Registro</title>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">
+<img alt="Insígnia do Batalhão" class="unit-logo" src="assets/cbmgo_logo.png"/>
+<div class="brand-text">
+<div class="brand-title">FireGO</div>
+<div class="brand-sub">Acionamento de viaturas CBMGO</div>
+</div>
+</div>
+      <h3 style="margin-top:12px;">Cadastro de Usuário</h3>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-id">Identificador (RG)</label>
+          <input id="reg-id" class="" inputmode="numeric" maxlength="6" pattern="\d*" autocomplete="username" placeholder="00.000"/>
+        </div>
+        <div>
+          <label for="reg-pass">Senha</label>
+          <input id="reg-pass" class="" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Somente números"/>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-fullname">Nome completo</label>
+          <input id="reg-fullname" autocomplete="name" placeholder="NOME COMPLETO" style="text-transform:uppercase"/>
+        </div>
+        <div>
+          <label for="reg-rank">Posto/Graduação</label>
+          <select id="reg-rank" required>
+            <option value="">Selecione</option>
+            <option value="CEL">CEL</option>
+            <option value="TC">TC</option>
+            <option value="MAJ">MAJ</option>
+            <option value="CAP">CAP</option>
+            <option value="1º TEN">1º TEN</option>
+            <option value="2º TEN">2º TEN</option>
+            <option value="CAD">CAD</option>
+            <option value="ST">ST</option>
+            <option value="1º SGT">1º SGT</option>
+            <option value="2º SGT">2º SGT</option>
+            <option value="3º SGT">3º SGT</option>
+            <option value="CB">CB</option>
+            <option value="SD 1ª CL">SD 1ª CL</option>
+            <option value="SD 2ª CL">SD 2ª CL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-warname">Nome de guerra</label>
+          <input id="reg-warname" placeholder="NOME DE GUERRA" style="text-transform:uppercase"/>
+        </div>
+        <div>
+          <label for="reg-phone">Celular</label>
+          <input id="reg-phone" inputmode="tel" autocomplete="tel" placeholder="(62) 98888-8888"/>
+        </div>
+      </div>
+
+      <div class="row cols-2">
+        <div>
+          <label for="reg-crbm">CRBM</label>
+          <select id="reg-crbm" required>
+            <option value="">Carregando...</option>
+          </select>
+          <small class="muted">Selecione o CRBM para filtrar as UNIDADES.</small>
+        </div>
+        <div>
+          <label for="reg-lot">Local de lotação (UNIDADE)</label>
+          <select id="reg-lot" required>
+            <option value="">Selecione primeiro o CRBM</option>
+          </select>
+          <small class="muted">Exibição: prefixo - setor (valor: prefixo).</small>
+        </div>
+      </div>
+
+      <div id="reg-status" class="status"></div>
+
+      <div class="row">
+        <button id="btn-back" class="ghost" type="button">Voltar</button>
+        <button id="btn-register" class="primary" type="button">Cadastrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { firebaseConfig, FIREGO_VERSION } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getDatabase, ref, child, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    const regId = $("reg-id");
+    const regPass = $("reg-pass");
+    const regFull = $("reg-fullname");
+    const regRank = $("reg-rank");
+    const regWar = $("reg-warname");
+    const regCrbm = $("reg-crbm");
+    const regLot = $("reg-lot");
+    const regPhone = $("reg-phone");
+    const regStatus = $("reg-status");
+
+    function status(el, msg, type="ok") {
+      if (!el) return;
+      el.textContent = msg || "";
+      el.className = "status " + type;
+    }
+
+    function onlyDigits(v) { return (v || "").replace(/\D+/g, ""); }
+
+    function maskRg(v) {
+      const d = onlyDigits(v).slice(0, 5); // 00.000
+      if (d.length <= 2) return d;
+      return d.slice(0,2) + "." + d.slice(2);
+    }
+
+    function maskPhone(v) {
+      const d = onlyDigits(v).slice(0, 11); // (DD) 9xxxx-xxxx
+      if (!d.length) return "";
+      const dd = d.slice(0,2);
+      const n1 = d.slice(2,7);
+      const n2 = d.slice(7,11);
+      let out = "";
+      if (dd.length) out += "(" + dd;
+      if (dd.length === 2) out += ") ";
+      out += n1;
+      if (n1.length === 5 && n2.length) out += "-" + n2;
+      return out;
+    }
+
+    regId.addEventListener("input", () => { regId.value = maskRg(regId.value); });
+    regPhone.addEventListener("input", () => { regPhone.value = maskPhone(regPhone.value); });
+    regFull.addEventListener("input", () => { regFull.value = (regFull.value || "").toUpperCase(); });
+    regWar.addEventListener("input", () => { regWar.value = (regWar.value || "").toUpperCase(); });
+
+    async function sha256(str) {
+      const data = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Firebase init
+    const required = ["apiKey","authDomain","databaseURL","projectId"];
+    const missing = required.filter(k => !firebaseConfig?.[k]);
+    if (missing.length) {
+      alert("⚠️ Config do Firebase incompleta em config.js. Preencha: " + missing.join(", "));
+      throw new Error("Firebase config incomplete: " + missing.join(", "));
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    await signInAnonymously(auth);
+
+    async function loadCrbm() {
+      try {
+        const snap = await get(child(ref(db), "crbm"));
+        const items = [];
+        if (snap.exists()) {
+          const obj = snap.val() || {};
+          Object.keys(obj).forEach((k) => {
+            const c = obj[k] || {};
+            const prefixo = String(c.prefixo || k).trim();
+            if (prefixo) items.push(prefixo);
+          });
+        }
+        items.sort((a,b)=>a.localeCompare(b, "pt-BR"));
+
+        regCrbm.innerHTML = "";
+        regCrbm.insertAdjacentHTML("beforeend", '<option value="">Selecione o CRBM</option>');
+        items.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          regCrbm.appendChild(opt);
+        });
+        if (!items.length) {
+          regCrbm.innerHTML = '<option value="">Nenhum CRBM cadastrado. Rode seed.html</option>';
+        }
+      } catch (e) {
+        console.error(e);
+        regCrbm.innerHTML = '<option value="">Falha ao carregar CRBM</option>';
+      }
+    }
+
+    async function loadUnidadesByCrbm(crbmPrefixo) {
+      try {
+        const snap = await get(child(ref(db), "unidade"));
+        const items = [];
+        if (snap.exists()) {
+          const obj = snap.val() || {};
+          Object.keys(obj).forEach((k) => {
+            const u = obj[k] || {};
+            const prefixo = String(u.prefixo || k).trim();
+            const crbm = String(u.crbmunidade || "").trim();
+            const setor = String(u.setor || "").trim();
+            if (!prefixo) return;
+            if (crbmPrefixo && crbm !== crbmPrefixo) return;
+            items.push({ prefixo, setor });
+          });
+        }
+        items.sort((a,b)=>a.prefixo.localeCompare(b.prefixo, "pt-BR"));
+
+        regLot.innerHTML = "";
+        if (!crbmPrefixo) {
+          regLot.insertAdjacentHTML("beforeend", '<option value="">Selecione primeiro o CRBM</option>');
+          return;
+        }
+        regLot.insertAdjacentHTML("beforeend", '<option value="">Selecione a UNIDADE</option>');
+        items.forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u.prefixo;
+          opt.textContent = u.prefixo + (u.setor ? " - " + u.setor : "");
+          regLot.appendChild(opt);
+        });
+        if (!items.length) {
+          regLot.innerHTML = '<option value="">Nenhuma UNIDADE para este CRBM</option>';
+        }
+      } catch (e) {
+        console.error(e);
+        regLot.innerHTML = '<option value="">Falha ao carregar UNIDADE</option>';
+      }
+    }
+
+    regCrbm.addEventListener("change", () => {
+      loadUnidadesByCrbm((regCrbm.value || "").trim());
+    });
+
+    await loadCrbm();
+    await loadUnidadesByCrbm("");
+
+    $("btn-back").addEventListener("click", (ev) => {
+      ev.preventDefault();
+      window.location.href = "index.html";
+    });
+
+    $("btn-register").addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      try {
+        status(regStatus, "Cadastrando...", "ok");
+
+        const idMasked = (regId.value || "").trim();
+        const id = onlyDigits(idMasked); // salva sem máscara
+        const pass = (regPass.value || "").trim();
+        const full = (regFull.value || "").trim().toUpperCase();
+        const rank = (regRank.value || "").trim();
+        const war = (regWar.value || "").trim().toUpperCase();
+        const crbm = (regCrbm.value || "").trim();
+        const lot = (regLot.value || "").trim(); // prefixo
+        const phoneFmt = (regPhone.value || "").trim();
+        const phone = onlyDigits(phoneFmt);
+
+        if (!id || id.length != 5) return status(regStatus, "Informe o RG com 5 dígitos (formato 00.000).", "err");
+        if (!pass || pass.length < 3) return status(regStatus, "Informe uma senha válida.", "err");
+        if (!full) return status(regStatus, "Informe o nome completo.", "err");
+        if (!rank) return status(regStatus, "Selecione o Posto/Graduação.", "err");
+        if (!war) return status(regStatus, "Informe o nome de guerra.", "err");
+        if (!crbm) return status(regStatus, "Selecione o CRBM.", "err");
+        if (!lot) return status(regStatus, "Selecione a UNIDADE de lotação.", "err");
+        if (phone && phone.length < 10) return status(regStatus, "Informe um celular válido.", "err");
+
+        const userRef = ref(db, "users/" + id);
+        const existing = await get(userRef);
+        if (existing.exists()) return status(regStatus, "Este RG/ID já está cadastrado.", "err");
+
+        const hash = await sha256(pass);
+
+        await set(userRef, {
+          id,
+          passwordHash: hash,
+          nomeCompleto: full,
+          patente: rank,
+          nomeGuerra: war,
+          crbm: crbm,
+          lotacao: lot,
+          lotacaoPrefixo: lot,
+          lotacaoNome: null,
+          celular: phone,
+          celularFmt: phoneFmt || null,
+          viaturas: [],
+          createdAt: serverTimestamp()
+        });
+
+        
+        status(regStatus, "");
+        const overlay = document.getElementById("success-overlay");
+        const okBtn = document.getElementById("success-ok");
+        const countEl = document.getElementById("success-count");
+        let remaining = 5;
+        overlay.style.display = "block";
+        countEl.textContent = remaining;
+
+        const goLogin = () => { window.location.href = "index.html"; };
+
+        const timer = setInterval(() => {
+          remaining--;
+          countEl.textContent = remaining;
+          if (remaining <= 0) {
+            clearInterval(timer);
+            goLogin();
+          }
+        }, 1000);
+
+        okBtn.onclick = () => {
+          clearInterval(timer);
+          goLogin();
+        };
+        
+      } catch (e) {
+        console.error(e);
+        status(regStatus, "Erro no cadastro: " + (e?.message || e), "err");
+      }
+    });
+
+    console.log("FIREGO Base Limpa 7.0.75 — registro.html carregado (config.js v=" + FIREGO_VERSION + ")");
+  </script>
+
+  <div id="success-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999;">
+    <div style="max-width:420px; margin:15vh auto; background:#fff; border-radius:12px; padding:20px; text-align:center;">
+      <h3>Cadastro realizado com sucesso</h3>
+      <p>Seu registro foi efetuado com êxito.<br/>Você será redirecionado para a tela de login.</p>
+      <button id="success-ok" class="primary" type="button">OK</button>
+      <p class="muted" style="margin-top:10px;">Redirecionando automaticamente em <span id="success-count">5</span>s…</p>
+    </div>
+  </div>
+
+</body>
+</html>
